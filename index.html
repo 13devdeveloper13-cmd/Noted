@@ -296,7 +296,7 @@ nav{border-top:2px solid var(--stroke)}
 --blob1:transparent;--blob2:transparent;--blob3:transparent;
 --sh:light-dark(0 2px 8px rgba(31,42,68,.10),0 2px 8px rgba(0,0,0,.4));
 --hud:"Shantell Sans","Comic Sans MS",sans-serif;--stroke:transparent;
---dots:light-dark(#c9d3e6,#2c3549);--peel:light-dark(#fff,#e6eaf2);--note:#ffd84d;--noteink:#1f2a44;--tape:rgba(255,255,255,.55)}
+--dots:light-dark(#c9d3e6,#2c3549);--peel:light-dark(#fff,#e6eaf2);--note:light-dark(#2d4fe0,#3352d6);--noteink:#fff;--notetext:#1f2a44;--tape:rgba(255,255,255,.4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body{font-family:"Nunito Sans",system-ui,-apple-system,sans-serif;background:radial-gradient(circle,var(--dots) 1.2px,transparent 1.5px) 0 0/22px 22px,var(--bg);background-attachment:scroll}
 h1,h2,.ttl,.qa h2,.fo b{font-family:var(--hud);font-weight:800;letter-spacing:0}
@@ -324,7 +324,7 @@ nav button[aria-current=true] svg{filter:none}
 .big-time{border:0;box-shadow:var(--sh);color:var(--acc)}
 .plus{font-family:var(--hud);font-weight:800;color:var(--hot);text-shadow:none}
 /* home: the sticky note */
-.qbtn{min-height:0;margin:22px 4px 38px;padding:22px 20px 24px;border:0;border-radius:3px 3px 18px 3px;rotate:-1.5deg;background:var(--note);color:var(--noteink);box-shadow:0 12px 18px -10px rgba(31,42,68,.45)}
+.qbtn{min-height:0;margin:22px 4px 38px;padding:22px 20px 24px;border:0;border-radius:3px 3px 18px 3px;rotate:-1.5deg;background:var(--note);color:var(--noteink);box-shadow:0 14px 22px -10px rgba(45,79,224,.55)}
 .qbtn::before{right:auto;left:50%;top:-12px;width:92px;height:26px;border-radius:2px;translate:-50% 0;rotate:3deg;background:var(--tape);backdrop-filter:blur(2px)}
 .qbtn .zz{display:none}
 .qbtn .qi{width:54px;height:54px;background:var(--noteink);color:var(--note);border:0}
@@ -332,42 +332,48 @@ nav button[aria-current=true] svg{filter:none}
 .qbtn small{opacity:.8}
 .qbtn .go{font:800 18px var(--hud);background:none;border:2.5px solid var(--noteink);color:var(--noteink);border-radius:99px;padding:5px 12px}
 .qbtn:active{rotate:0deg;transform:none}
-/* folders: die-cut stickers */
+/* activities: glossy folders with papers peeking out of a front pocket */
 .fl{animation:none}
-.cloud{gap:20px 14px;padding-top:4px}
-.bub{background:var(--c);border:6px solid var(--peel);box-shadow:0 7px 14px -5px rgba(31,42,68,.4);transition:rotate .2s}
-.cloud .bub:nth-child(3n+1){rotate:-6deg}.cloud .bub:nth-child(3n+2){rotate:5deg}.cloud .bub:nth-child(3n){rotate:-2deg}
-/* activities are folder-shaped stickers: a body plus a tab */
-.cloud .bub{--w:max(var(--s),112px);width:calc(var(--w)*1.22);height:calc(var(--w)*.86);border-radius:8px 16px 16px 16px;margin-top:22px}
-.mini-cloud .bub{--w:max(var(--s),92px)}
-.cloud .bub:nth-child(n){margin-top:22px}
-.cloud .bub:not(.add)::before{display:block;content:"";position:absolute;left:-6px;top:-24px;width:46%;height:30px;rotate:none;opacity:1;background:var(--c);border:6px solid var(--peel);border-bottom:0;border-radius:12px 14px 0 0;transform:none}
-.bub.pic::before{background:color-mix(in srgb,var(--c) 70%,#1f2a44);opacity:1}
-.bub.add{border-radius:16px}
-.bub{padding:6px}.bub b{font:800 15px/1.05 var(--hud);letter-spacing:-.03em;text-shadow:none;max-width:94%}
-.bub.pic{background:linear-gradient(rgba(10,12,20,.1),rgba(10,12,20,.5)),var(--img) center/cover}
-.cnt2{animation:none;right:-10px;top:-10px}
-.cnt2 .burst{fill:var(--hot);stroke:var(--peel);stroke-width:3}
-.cnt2 em{color:#fff;font:800 14px var(--hud)}
-.ping{background:var(--hot);border-color:var(--peel)}.ping::after{border-color:var(--hot)}
-.bub.empty{filter:saturate(.7)}
-.bub.add{rotate:0deg!important;background:color-mix(in srgb,var(--card) 70%,transparent);border:3px dashed color-mix(in srgb,var(--soft) 50%,transparent);box-shadow:none}
-.bub:active{rotate:0deg!important}
+.cloud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 0 20px}
+.cloud .bub{width:auto;height:auto;aspect-ratio:1.3;margin:0!important;rotate:none!important;border:0;border-radius:22px;padding:12px 14px;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;overflow:hidden;color:#fff;
+  background:color-mix(in srgb,var(--c) 62%,#0e1530);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--c) 70%,#000)}
+.cloud .bub:not(.add)::before{display:block;content:"";position:absolute;left:12%;right:12%;top:12px;height:46%;width:auto;opacity:1;transform:none;border-radius:10px;
+  background:#fff;box-shadow:-14px 6px 0 -1px #e9eef7,14px 9px 0 -1px #f4f7fc}
+.cloud .bub.pic::before{background:var(--img) center/cover;box-shadow:-14px 6px 0 -1px #e9eef7,14px 9px 0 -1px #f4f7fc}
+.cloud .bub:not(.add)::after{content:"";position:absolute;left:0;right:0;bottom:0;top:38%;border-radius:20px 46% 22px 22px/20px 26px 22px 22px;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 85%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.96}
+.cloud .bub b,.cloud .bub .row3,.cloud .bub small{position:relative;z-index:2}
+.cloud .bub b{font:600 17px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;max-width:100%;text-shadow:none}
+.cloud .bub small{font-size:13px;opacity:.8}
+.cloud .bub .row3{margin-top:4px}.row3 i{background:rgba(255,255,255,.22);font-family:"Nunito Sans",sans-serif}
+.cloud .cnt2{position:absolute;z-index:3;right:10px;top:auto;bottom:12px;width:auto;height:auto;animation:none}
+.cnt2 .burst{display:none}
+.cnt2 em{display:block;background:rgba(255,255,255,.25);color:#fff;font:600 13px "Inter Tight",sans-serif;border-radius:99px;padding:2px 9px}
+.cloud .ping{z-index:3;left:auto;right:12px;top:12px;background:var(--hot);border-color:#fff}.ping::after{border-color:var(--hot)}
+.bub.empty{filter:saturate(.8)}
+.cloud .bub.add{grid-column:1/-1;aspect-ratio:auto;height:60px;flex-direction:row;justify-content:center;align-items:center;gap:8px;border-radius:99px;
+  background:color-mix(in srgb,var(--card) 85%,transparent);border:2px solid var(--line);box-shadow:var(--sh);color:var(--ink);font-weight:700}
+.cloud .bub.add small{font-size:16px;opacity:1;font-weight:700}.cloud .bub.add svg{width:20px;height:20px}
+.mini-cloud .bub{aspect-ratio:1.5}.mini-cloud .bub b{font-size:15px}
+.bub:active{transform:scale(.97)!important}
+
 /* quick alarm sheet: a full sticky note */
 .sheet .card.qa{background:var(--note);color:var(--noteink);border:0;box-shadow:none;border-radius:6px 6px 0 0}
 .qa h2{font-size:26px}.qa .hd span,.qa .l{color:var(--noteink)!important;font-weight:700}
-.qa .hint{color:rgba(31,42,68,.75)}
-.qa input[type=time]{color-scheme:light;background:#fff!important;color:var(--noteink)!important;font-size:40px;border:0!important;border-radius:10px;box-shadow:0 2px 0 rgba(31,42,68,.15)}
-.qa .btn.pri{background:var(--noteink);border:0;color:var(--note);box-shadow:0 3px 0 rgba(0,0,0,.35);min-width:80px;font-size:17px}
-.qa .seg button{background:rgba(255,255,255,.45);border:2px solid var(--noteink);color:var(--noteink)}
+.qa .hint{color:rgba(255,255,255,.8)}
+.qa input[type=time]{color-scheme:light;background:#fff!important;color:var(--notetext)!important;font-size:40px;border:0!important;border-radius:10px;box-shadow:0 2px 0 rgba(31,42,68,.15)}
+.qa .btn.pri{background:var(--noteink);border:0;color:var(--note);box-shadow:0 3px 0 rgba(0,0,0,.2);min-width:80px;font-size:17px}
+.qa .seg button{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.55);color:#fff}
 .qa .seg button[aria-pressed=true]{background:var(--noteink);border-color:var(--noteink);color:var(--note)}
 /* ringing: the note fills the screen */
 .ov{background:var(--note);color:var(--noteink)}
 .ov .now{color:var(--noteink);text-shadow:none;font-size:clamp(84px,28vw,128px);letter-spacing:-.05em}
-.ov .lbl{font-family:var(--hud);font-weight:800;font-size:24px}.ov .nt{color:rgba(31,42,68,.8)}
+.ov .lbl{font-family:var(--hud);font-weight:800;font-size:24px}.ov .nt{color:rgba(255,255,255,.85)}
 .ov .wave i{background:var(--noteink)}
-.ov .btns .btn{background:rgba(255,255,255,.55);border:2px solid var(--noteink);color:var(--noteink)}
-.ov .btns .btn.pri{background:var(--noteink);color:var(--note);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ov .btns .btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.55);color:#fff}
+.ov .btns .btn.pri{background:var(--noteink);color:var(--note);box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .toast{border-radius:12px}
 @media(prefers-reduced-motion:reduce){.bub{transition:none}}
 </style>
