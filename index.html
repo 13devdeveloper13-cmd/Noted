@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="arcade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Noted.</title>
-<meta name="claude:search" content="Noted. is a focused productivity app with a light video-game feel (dark HUD, neon accents, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
+<meta name="claude:search" content="Noted. is a focused productivity app whose home screen shows floating cards for a quick alarm, drafts and user folders, with a light video-game feel (dark HUD, neon accents, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -17,9 +17,15 @@
    IDEA: a pocket notebook paired with a bedside clock radio and its mixing knobs
    PICTURE: the list itself (notes, or large alarm times); the mixer's sliders in the editor
    COLOUR and TYPE: near-white ground, graphite ink, one blue accent; Inter, tabular times
-   LAYOUT: header with search, single column list, two-tab bar with a floating add button, full-screen ringing view */
+   LAYOUT: home of floating cards (quick alarm, drafts, folders), folder lists, two-tab bar, full-screen ringing view */
+</style>
+<style id="theme">
+/* THEME MODULE: "Arcade night". Swap this block to change the look; every colour in the app reads these variables.
+   Planned: a light and a dark theme, both colourful, selected with <html data-skin="..."> */
 :root{color-scheme:dark;--bg:#0d0f16;--card:#161a25;--ink:#f2f4ff;--soft:#8f97b3;--line:#262c3d;--acc:#b6ff3b;--accs:rgba(182,255,59,.12);
 --hot:#ff4d6d;--cy:#38d9ff;--gold:#ffc53d;--ok:#b6ff3b;--warn:#ff4d6d;--well:#0f121b;--on:#0d0f16;--hud:"Chakra Petch",Inter,sans-serif}
+</style>
+<style>
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(56,217,255,.16),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 28px,var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -155,21 +161,66 @@ nav svg{width:22px;height:22px}
 @keyframes sp{to{transform:translate(var(--dx),var(--dy)) rotate(160deg);opacity:0}}
 .plus{position:fixed;font:700 16px var(--hud);color:var(--acc);pointer-events:none;z-index:40;animation:up .8s ease-out forwards;text-shadow:0 0 10px rgba(182,255,59,.6)}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
+/* home: floating cards */
+.fl{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fo{position:relative;padding:14px;min-height:118px;border-radius:20px;text-align:left;border:1px solid var(--line);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 60%),var(--card);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--c) 20%,transparent) inset;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.fo .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.fo .ic svg{width:19px;height:19px}
+.fo b{font-size:16px;font-weight:700;overflow-wrap:anywhere;margin-top:6px}
+.fo .cnt{position:absolute;right:12px;top:12px;font:700 20px var(--hud);color:var(--c)}
+.fo small{color:var(--soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fo.add{border-style:dashed;background:none;box-shadow:none;align-items:center;justify-content:center;color:var(--soft);--c:var(--soft)}
+.fo:active{transform:scale(.97)}
+.qa{padding:16px;margin-bottom:14px;border-radius:20px;border-color:rgba(182,255,59,.3);background:radial-gradient(90% 120% at 100% 0%,rgba(56,217,255,.14),transparent 60%),var(--card)}
+.qa .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.qa h2{font:700 19px var(--hud)}.qa .hd span{font-size:13px;color:var(--soft)}
+.qa .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+.qa input[type=time]{font:700 30px var(--hud);color:var(--acc);background:var(--well);border:1px solid var(--line);border-radius:12px;padding:4px 10px;width:100%}
+.seg.sm button{padding:5px 11px;min-height:36px;font-size:13px}
+.seg button.file{border-style:dashed}
+.sheet{position:fixed;inset:0;z-index:25;display:none;align-items:flex-end;justify-content:center;background:rgba(5,6,10,.6)}
+.sheet.on{display:flex}
+.sheet .card{width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:14px;animation:rise .2s ease-out}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.fhead{display:flex;align-items:center;gap:6px;margin:0 -6px 12px}
+.fhead h1{font-size:26px;flex:1;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
 
-<!-- NOTES LIST -->
-<section class="view on" id="v-notes">
+<!-- HOME -->
+<section class="view on" id="v-home">
   <div class="top"><div><h1 id="brand">Noted<span class="dot2">.</span></h1><div class="sub" id="today"></div></div></div>
+  <div class="card qa fl" id="qa">
+    <div class="hd"><h2>Quick alarm</h2><span id="qain">in 15 min</span></div>
+    <div class="tr"><input type="time" id="qat" aria-label="Quick alarm time"><button class="btn pri" id="qago">Set</button></div>
+    <div class="seg sm" id="qaq" style="margin-bottom:12px"><button type="button" data-m="5">+5 min</button><button type="button" data-m="10">+10</button><button type="button" data-m="15" aria-pressed="true">+15</button><button type="button" data-m="30">+30</button><button type="button" data-m="60">+1 h</button><button type="button" data-m="480">+8 h</button></div>
+    <span class="l">Sound</span>
+    <div class="seg sm" id="qas"></div>
+    <p class="hint" id="qafile" style="margin-top:8px"></p>
+  </div>
   <div class="card mo" id="mo">
     <div class="rg" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="moarc" cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" style="transition:stroke-dashoffset .5s"/></svg><b id="mon">0</b></div>
     <div><div class="k">Today's momentum</div><div class="v" id="mot">0 of 5 tasks done</div></div>
     <div class="st"><div class="k">Streak</div><div class="v" id="mos">0 days</div></div>
   </div>
-  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search notes" aria-label="Search notes"></div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="hq" type="search" placeholder="Search all notes" aria-label="Search all notes"></div>
+  <div id="hres"></div>
+  <div id="hfold"><div class="sec"><h2>Folders</h2><span id="fcount"></span></div><div class="grid" id="folders"></div></div>
+</section>
+
+<!-- FOLDER -->
+<section class="view" id="v-folder">
+  <div class="fhead">
+    <button class="ib" id="fback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="fname">Drafts</h1>
+    <button class="ib" id="fedit" aria-label="Rename or delete folder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search in this folder" aria-label="Search notes"></div>
   <div class="tags" id="tags"></div>
   <div id="nlist"></div>
 </section>
@@ -192,7 +243,7 @@ nav svg{width:22px;height:22px}
       <button type="button" class="mini" id="nstamp">Insert date</button>
       <span class="hint" style="margin:0 0 0 auto" id="nwc">0 words</span>
     </div>
-    <div><span class="l">Label colour</span><div class="colors" id="ncolors"></div></div>
+    <div class="row2"><div><label class="l" for="nfolder">Folder</label><select class="in" id="nfolder"></select></div><div><span class="l">Label colour</span><div class="colors" id="ncolors"></div></div></div>
     <div><span class="l">Voice note</span><div class="rec" id="nrec"></div><p class="hint" id="nrechint"></p></div>
     <div class="row2"><button type="button" class="btn sec2" id="nalarm">Set alarm for this note</button><button type="button" class="btn pri" id="nsave">Save</button></div>
     <p class="hint" id="nmeta" style="margin:0"></p>
@@ -229,6 +280,11 @@ nav svg{width:22px;height:22px}
       <label class="sw"><input type="checkbox" id="aread"> Read the note aloud if there is no voice note</label></div>
 
     <div class="panel">
+      <h3>Ringtone</h3>
+      <div class="seg sm" id="arng" style="margin:4px 0"></div><p class="hint" id="arngf" style="margin:0"></p>
+    </div>
+
+    <div class="panel">
       <h3>Background sound <button type="button" class="mini" id="aprev">Preview</button></h3>
       <div class="seg" id="apre" style="margin:6px 0"></div>
       <div id="alayers"></div>
@@ -256,7 +312,7 @@ nav svg{width:22px;height:22px}
 
 <button class="fab" id="fab" aria-label="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav>
-  <button id="t-notes" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notes</button>
+  <button id="t-home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Home</button>
   <button id="t-alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>Alarms</button>
 </nav>
 
@@ -268,6 +324,15 @@ nav svg{width:22px;height:22px}
   <div class="btns">
     <button class="btn sec2" id="osnz">Snooze</button>
     <button class="btn pri" id="ostop">Stop</button>
+  </div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <div class="card">
+    <h2 id="sht" style="font-size:19px">New folder</h2>
+    <input class="in" id="shn" maxlength="40" placeholder="Folder name, e.g. Work, Ideas, Groceries">
+    <div><span class="l">Colour</span><div class="colors" id="shc"></div></div>
+    <div class="row2"><button class="btn" id="shx">Cancel</button><button class="btn pri" id="shs">Save</button></div>
+    <button class="btn" id="shd" style="color:var(--warn)">Delete folder (notes move to Drafts)</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Undo</button></div>
@@ -294,7 +359,7 @@ const kvSet=async(k,v)=>{if(idb)return tx('kv','readwrite',s=>s.put(v,k));try{lo
 const aGet=id=>idb?tx('audio','readonly',s=>s.get(id)):Promise.resolve(mem['a_'+id]);
 const aSet=(id,b)=>idb?tx('audio','readwrite',s=>s.put(b,id)):(mem['a_'+id]=b,Promise.resolve());
 const aDel=id=>idb?tx('audio','readwrite',s=>s.delete(id)):(delete mem['a_'+id],Promise.resolve());
-let S={notes:[],alarms:[],log:{},goal:5};
+let S={notes:[],alarms:[],folders:[],log:{},goal:5};
 const save=()=>kvSet('app2',S);
 
 /* ---------- audio engine ---------- */
@@ -308,7 +373,7 @@ function ac(){
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   L.bg=ctx.createGain();L.bg.gain.value=0;L.bg.connect(out);
   for(const l of LAYERS){L[l.k]=ctx.createGain();L[l.k].gain.value=0;L[l.k].connect(L.bg)}
-  L.voice=ctx.createGain();L.voice.connect(out);
+  L.voice=ctx.createGain();L.voice.connect(out);L.ring=ctx.createGain();L.ring.gain.value=0;L.ring.connect(out);
   [[2600,.5],[500,.35]].forEach(([f,g])=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;const lp=ctx.createBiquadFilter();lp.frequency.value=f;const gg=ctx.createGain();gg.gain.value=g;s.connect(lp).connect(gg).connect(L.rain);s.start()});
   [130.8,196,261.6,329.6].forEach((f,i)=>{const o=ctx.createOscillator();o.frequency.value=f;o.detune.value=i%2?7:-7;const g=ctx.createGain();g.gain.value=.08;const lfo=ctx.createOscillator();lfo.frequency.value=.05+i*.03;const lg=ctx.createGain();lg.gain.value=.06;lfo.connect(lg).connect(g.gain);o.connect(g).connect(L.amb);o.start();lfo.start()});
   [55,82.4].forEach(f=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const lp=ctx.createBiquadFilter();lp.frequency.value=260;const g=ctx.createGain();g.gain.value=.12;o.connect(lp).connect(g).connect(L.cine);o.start()});
@@ -319,7 +384,16 @@ const noiseHit=(dest,t,dur,f,type,peak)=>{const s=ctx.createBufferSource();s.buf
 const kick=(dest,t,f0,peak)=>{const o=ctx.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);o.connect(env(dest,t,.003,.35,peak));o.start(t);o.stop(t+.4)};
 const chirp=(dest,t)=>{const o=ctx.createOscillator();o.type='sine';const f=2600+Math.random()*1600;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.4,t+.07);o.connect(env(dest,t,.005,.08,.08));o.start(t);o.stop(t+.15)};
 const CH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
-function step(t){const b=beat%32,on=k=>L[k].gain.value>.001;
+const TONES=[{k:'classic',n:'Classic'},{k:'digital',n:'Digital'},{k:'marimba',n:'Marimba'},{k:'bell',n:'Bell'},{k:'radar',n:'Radar'},{k:'soft',n:'Soft rise'}];
+let ringTone='';
+function ringStep(t,b){const R=L.ring;switch(ringTone){
+  case'classic':if(b%4===0){tone(R,880,t,.18,'sine',.35,6000);tone(R,1175,t+.2,.25,'sine',.35,6000)}break;
+  case'digital':if(b%4===0)for(let i=0;i<4;i++)tone(R,2093,t+i*.09,.05,'square',.12,5000);break;
+  case'marimba':if(b%8<4)tone(R,[523.3,659.3,784,1046.5][b%8],t,.35,'sine',.4,8000);break;
+  case'bell':if(b%8===0){tone(R,1318.5,t,1.8,'sine',.3,9000);tone(R,659.3,t,1.8,'sine',.18,9000);tone(R,1975.5,t,.8,'sine',.08,9000)}break;
+  case'radar':if(b%4===0)for(let i=0;i<3;i++)tone(R,1480,t+i*.13,.08,'triangle',.3,6000);break;
+  case'soft':if(b%8===0)[523.3,659.3,784].forEach((f,i)=>tone(R,f,t+i*.18,1.1,'sine',.22,6000));break}}
+function step(t){const b=beat%32,on=k=>L[k].gain.value>.001;if(ringTone)ringStep(t,b);
   if(on('chime')&&b%4===0){tone(L.chime,880,t,.18,'sine',.3,6000);tone(L.chime,1175,t+.2,.25,'sine',.3,6000)}
   if(on('lofi')){if(b%8===0)CH[(b/8)|0].forEach((f,i)=>tone(L.lofi,f,t+i*.012,2.6,'triangle',.05,900));
     if(b%4===0)kick(L.lofi,t,120,.5);if(b%4===2)noiseHit(L.lofi,t,.05,7000,'highpass',.08);if(b%8===4)noiseHit(L.lofi,t,.15,1800,'bandpass',.18);
@@ -335,7 +409,13 @@ function startBg(mix,vol,fade){ac();if(!ctx)return;const t=ctx.currentTime;
 function setLayer(k,v){if(ctx)L[k].gain.setTargetAtTime(v,ctx.currentTime,.05)}
 let vSrc=null,vEl=null,vTimer=null,bgOn=false;
 function stopVoice(){clearTimeout(vTimer);try{vSrc&&vSrc.stop()}catch(e){}vSrc=null;if(vEl){vEl.pause();vEl=null}try{speechSynthesis.cancel()}catch(e){}if(tts)try{tts.stop()}catch(e){}}
-function stopAll(){stopVoice();bgOn=false;if(ctx){const t=ctx.currentTime;L.bg.gain.cancelScheduledValues(t);L.bg.gain.setValueAtTime(L.bg.gain.value,t);L.bg.gain.linearRampToValueAtTime(0,t+.3)}if(schedT){setTimeout(()=>{if(!bgOn&&schedT){clearInterval(schedT);schedT=null}},400)}}
+let ringSrc=null,ringEl=null;
+function stopRing(){ringTone='';try{ringSrc&&ringSrc.stop()}catch(e){}ringSrc=null;if(ringEl){ringEl.pause();ringEl=null}if(ctx){L.ring.gain.cancelScheduledValues(ctx.currentTime);L.ring.gain.setValueAtTime(0,ctx.currentTime)}}
+async function startRing(r,fade){if(!r||r.kind==='none'||!ctx)return;const t=ctx.currentTime,g=L.ring.gain;g.cancelScheduledValues(t);g.setValueAtTime(.0001,t);g.linearRampToValueAtTime(1,t+Math.max(.2,fade));
+  if(!schedT){nextBeat=ctx.currentTime+.05;schedT=setInterval(sched,40)}
+  if(r.kind==='tone'){ringTone=r.id;return}
+  const blob=await aGet(r.audio);if(!blob)return;try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(L.ring);s.start();ringSrc=s}catch(e){try{ringEl=new Audio(URL.createObjectURL(blob));ringEl.loop=true;await ringEl.play()}catch(e2){}}}
+function stopAll(){stopVoice();stopRing();bgOn=false;if(ctx){const t=ctx.currentTime;L.bg.gain.cancelScheduledValues(t);L.bg.gain.setValueAtTime(L.bg.gain.value,t);L.bg.gain.linearRampToValueAtTime(0,t+.3)}if(schedT){setTimeout(()=>{if(!bgOn&&schedT){clearInterval(schedT);schedT=null}},400)}}
 async function playBlob(blob,vol,onEnd){ac();
   try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());L.voice.gain.value=vol;const s=ctx.createBufferSource();s.buffer=buf;s.connect(L.voice);s.onended=()=>{if(vSrc===s)onEnd&&onEnd()};s.start();vSrc=s;return true}
   catch(e){try{vEl=new Audio(URL.createObjectURL(blob));vEl.volume=Math.min(1,vol);vEl.onended=()=>onEnd&&onEnd();await vEl.play();return true}catch(e2){return false}}}
@@ -344,7 +424,7 @@ async function speak(text,vol,onEnd){if(!text)return;
   if(tts){try{await tts.speak(text.slice(0,2000));onEnd&&onEnd();return}catch(e){}}
   try{const u=new SpeechSynthesisUtterance(text);u.volume=Math.min(1,vol);u.onend=()=>onEnd&&onEnd();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* play an alarm config: background with fade, then voice after delay, repeating */
-async function playAlarm(a,{preview=false}={}){ac();if(!ctx)return;stopVoice();bgOn=true;out.gain.value=a.vol;startBg(a.mix,1,preview?.5:a.fade);
+async function playAlarm(a,{preview=false}={}){ac();if(!ctx)return;stopVoice();stopRing();bgOn=true;out.gain.value=a.vol;startBg(a.mix||{},1,preview?.5:a.fade);startRing(a.ring,preview?.3:Math.min(a.fade,8));
   const note=S.notes.find(n=>n.id===a.noteId);
   const blob=a.voice?await aGet(a.voice):(note&&note.audio?await aGet(note.audio):null);
   const text=!blob&&a.read&&note?((note.title?note.title+'. ':'')+note.body.replace(/\[( |x|X)\]/g,'')):'';
@@ -379,6 +459,34 @@ let undoFn=null;
 function toast(t,undo){$('toastt').textContent=t;undoFn=undo||null;$('toastb').hidden=!undo;const e=$('toast');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');undoFn=null},undo?5000:2200)}
 $('toastb').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove('on')};
 
+/* ---------- ringtone picker (quick alarm + editor) ---------- */
+const ringFile=document.createElement('input');ringFile.type='file';ringFile.accept='audio/*';ringFile.hidden=true;document.body.appendChild(ringFile);
+let ringPick=null;
+function ringChips(boxId,hintId,state,withNone){const r=state.ring||{kind:'none'};
+  $(boxId).innerHTML=(withNone?'<button type="button" data-tone="" aria-pressed="'+(r.kind==='none')+'">None</button>':'')+TONES.map(t=>'<button type="button" data-tone="'+t.k+'" aria-pressed="'+(r.kind==='tone'&&r.id===t.k)+'">'+t.n+'</button>').join('')+
+    '<button type="button" class="file" data-tone="file" aria-pressed="'+(r.kind==='file')+'">'+(r.kind==='file'?esc((r.name||'My song').slice(0,22)):'From my phone')+'</button>';
+  $(hintId).textContent=r.kind==='file'?'Plays your own audio file on repeat.':''}
+let pvT=null;
+function previewTone(id){ac();if(!ctx)return;stopRing();clearTimeout(pvT);out.gain.value=.8;startRing({kind:'tone',id},.05);pvT=setTimeout(()=>{if(!bgOn)stopRing()},2600)}
+function bindRing(boxId,hintId,getState,withNone){$(boxId).addEventListener('click',e=>{const b=e.target.closest('[data-tone]');if(!b)return;const st=getState(),v=b.dataset.tone;
+  if(v==='file'){ringPick={st,boxId,hintId,withNone};ringFile.click();return}
+  st.ring=v?{kind:'tone',id:v}:{kind:'none'};ringChips(boxId,hintId,st,withNone);if(v)previewTone(v);else stopRing()})}
+ringFile.addEventListener('change',async()=>{const f=ringFile.files[0];ringFile.value='';if(!f||!ringPick)return;const id='r'+uid();await aSet(id,f);
+  const{st,boxId,hintId,withNone}=ringPick;st.ring={kind:'file',audio:id,name:f.name.replace(/\.[^.]+$/,'')};ringChips(boxId,hintId,st,withNone);ringPick=null});
+
+/* ---------- quick alarm ---------- */
+const QA={ring:{kind:'tone',id:'classic'},mins:15};
+function qaSetMins(m){QA.mins=m;const d=new Date(Date.now()+m*60e3);$('qat').value=pad(d.getHours())+':'+pad(d.getMinutes());
+  document.querySelectorAll('#qaq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));qaInfo()}
+function qaWhen(){const[h,m]=($('qat').value||'00:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()}
+function qaInfo(){$('qain').textContent=inTxt(qaWhen())}
+$('qaq').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)qaSetMins(+b.dataset.m)});
+$('qat').addEventListener('input',()=>{document.querySelectorAll('#qaq button').forEach(b=>b.setAttribute('aria-pressed','false'));qaInfo()});
+bindRing('qas','qafile',()=>QA,false);
+$('qago').onclick=()=>{ac();const at=qaWhen(),d=new Date(at);stopRing();
+  const a={id:uid(),...defAlarm(),time:pad(d.getHours())+':'+pad(d.getMinutes()),days:[],label:'Quick alarm',mix:{},ring:JSON.parse(JSON.stringify(QA.ring)),fade:0,vrep:0,quick:true,on:true,snoozeAt:null,lastKey:''};
+  S.alarms.push(a);save();renderAlarms();toast('Quick alarm set for '+fmtT(a.time)+', '+inTxt(at));const b=$('qago');burst(b)};
+
 /* ---------- momentum + feedback ---------- */
 function streak(){let n=0;const d=new Date();if(!(S.log[dayKey(d)]>0))d.setDate(d.getDate()-1);while(S.log[dayKey(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
 function renderMo(){const k=dayKey(new Date()),n=S.log[k]||0,g=S.goal||5,f=Math.min(1,n/g);
@@ -407,27 +515,62 @@ function noteHTML(n){const lines=n.body.split('\n'),items=[],rest=[];
    '<h3>'+esc(n.title||'Untitled')+'</h3>'+(rest.length?'<div class="body">'+esc(rest.join('\n'))+'</div>':'')+
    (items.length?'<ul class="cl">'+items.slice(0,6).map(x=>'<li><input type="checkbox" data-line="'+x.i+'"'+(x.done?' checked':'')+' aria-label="Toggle item"><span class="'+(x.done?'x':'')+'">'+esc(x.t)+'</span></li>').join('')+(items.length>6?'<li class="hint">+'+(items.length-6)+' more</li>':'')+'</ul>':'')+
    '<div class="meta">'+chips.join('')+'<span style="margin-left:auto">'+esc(ago(n.updated))+'</span></div></article>'}
-function renderNotes(){const q=query.trim().toLowerCase();
-  const all=[...new Set(S.notes.flatMap(n=>tagsOf(n.body)))].sort();
+/* ---------- home + folders ---------- */
+let curF='',hq='';
+const FCOL=['#38d9ff','#b6ff3b','#ffc53d','#ff4d6d','#a78bfa','#ff8a3d'];
+const fName=id=>id?(S.folders.find(f=>f.id===id)?.name||'Drafts'):'Drafts';
+const inF=id=>S.notes.filter(n=>(S.folders.some(f=>f.id===n.folder)?n.folder:'')===(id||''));
+const ICF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+function bubble(id,name,col,icon,i){const ns=inF(id).sort((a,b)=>b.updated-a.updated);
+  return '<button class="fo fl" data-f="'+esc(id)+'" style="--c:'+esc(col)+';animation-delay:-'+(i*1.3)+'s"><span class="ic">'+icon+'</span><span class="cnt">'+ns.length+'</span><b>'+esc(name)+'</b><small>'+(ns[0]?esc(ns[0].title||'Untitled'):'Empty')+'</small></button>'}
+function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
+  if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+    $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
+  else $('hres').innerHTML='';
+  $('folders').innerHTML=bubble('','Drafts','#8f97b3',ICD,0)+S.folders.map((f,i)=>bubble(f.id,f.name,f.color,ICF,i+1)).join('')+'<button class="fo add" data-f="+new"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b style="margin-top:4px">New folder</b></button>';
+  $('fcount').textContent=S.folders.length+(S.folders.length===1?' folder':' folders');renderMo();if($('v-home').classList.contains('on'))qaInfo()}
+$('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
+$('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
+$('hres').addEventListener('click',e=>listClick(e,renderHome));
+function openFolder(id){curF=id;query='';tagF='';$('q').value='';$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';show('folder');renderNotes()}
+$('fback').onclick=()=>{show('home');renderHome()};
+let shF=null,shCol=FCOL[0];
+function shColors(){$('shc').innerHTML=FCOL.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===shCol)+'" style="--c:'+c+'" aria-label="colour"></button>').join('')}
+$('shc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCol=b.dataset.c;shColors()}});
+function openSheet(f){shF=f||null;shCol=f?.color||FCOL[S.folders.length%FCOL.length];$('sht').textContent=f?'Edit folder':'New folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
+const closeSheet=()=>$('sheet').classList.remove('on');
+$('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
+  if(shF){shF.name=name;shF.color=shCol;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+$('shd').onclick=()=>{const f=shF;if(!f)return;const moved=S.notes.filter(n=>n.folder===f.id);moved.forEach(n=>n.folder='');const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();show('home');renderHome();
+  toast('Folder deleted',()=>{S.folders.splice(i,0,f);moved.forEach(n=>n.folder=f.id);save();renderHome()})};
+$('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};
+
+function renderNotes(){const q=query.trim().toLowerCase(),base=inF(curF);
+  const all=[...new Set(base.flatMap(n=>tagsOf(n.body)))].sort();
   if(tagF&&!all.includes(tagF))tagF='';
   $('tags').innerHTML=all.length?['<button data-t="" aria-pressed="'+(!tagF)+'">All</button>',...all.map(t=>'<button data-t="'+esc(t)+'" aria-pressed="'+(t===tagF)+'">'+esc(t)+'</button>')].join(''):'';
-  const list=S.notes.filter(n=>(!tagF||tagsOf(n.body).includes(tagF))&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  const list=base.filter(n=>(!tagF||tagsOf(n.body).includes(tagF))&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
   const pin=list.filter(n=>n.pinned),rest=list.filter(n=>!n.pinned);let h='';
-  if(!S.notes.length)h='<div class="card empty"><h2>No notes yet</h2><p>Tap + to write your first note. Add #tags, checklists and voice notes.</p></div>';
+  if(!base.length)h='<div class="card empty"><h2>'+(curF?'This folder is empty':'No drafts')+'</h2><p>Tap + to write a note here. Add #tags, checklists and voice notes.</p></div>';
   else if(!list.length)h='<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>';
   if(pin.length)h+='<div class="sec"><h2>Pinned</h2></div>'+pin.map(noteHTML).join('');
   if(rest.length)h+=(pin.length?'<div class="sec"><h2>Notes</h2><span>'+rest.length+'</span></div>':'')+rest.map(noteHTML).join('');
   $('nlist').innerHTML=h;renderMo()}
 $('q').addEventListener('input',e=>{query=e.target.value;renderNotes()});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tagF=b.dataset.t;renderNotes()}});
-$('nlist').addEventListener('click',e=>{const c=e.target.closest('[data-line]'),card=e.target.closest('[data-id]');if(!card)return;const n=S.notes.find(x=>x.id===card.dataset.id);if(!n)return;
-  if(c){const ls=n.body.split('\n'),i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x|X)\]/,c.checked?'[x]':'[ ]');n.body=ls.join('\n');n.updated=Date.now();logTick(c.checked,c);save();renderNotes();return}
-  openNote(n)});
+function listClick(e,rer){const c=e.target.closest('[data-line]'),card=e.target.closest('[data-id]');if(!card)return;const n=S.notes.find(x=>x.id===card.dataset.id);if(!n)return;
+  if(c){const ls=n.body.split('\n'),i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x|X)\]/,c.checked?'[x]':'[ ]');n.body=ls.join('\n');n.updated=Date.now();logTick(c.checked,c);save();rer();return}
+  openNote(n)}
+$('nlist').addEventListener('click',e=>listClick(e,renderNotes));
 let curNote=null,nPinned=false,nColor='';
 function wc(){const w=$('nb').value.trim().split(/\s+/).filter(Boolean).length;$('nwc').textContent=w+' word'+(w===1?'':'s')}
 function colorsUI(){$('ncolors').innerHTML=COLORS.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" aria-pressed="'+(c===nColor)+'" style="--c:'+(c||'var(--card)')+'"></button>').join('')}
 $('ncolors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){nColor=b.dataset.c;colorsUI()}});
-function openNote(n){curNote=n||null;$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
+let backTo='folder';
+function openNote(n){backTo=$('v-home').classList.contains('on')?'home':'folder';curNote=n||null;
+  const fid=n?(S.folders.some(f=>f.id===n.folder)?n.folder:''):curF;$('nfolder').innerHTML='<option value="">Drafts</option>'+S.folders.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===fid?' selected':'')+'>'+esc(f.name)+'</option>').join('');$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
   $('npin').setAttribute('aria-pressed',nPinned);$('ndel').hidden=!n;colorsUI();wc();
   draft={blob:null,audio:n?.audio||null,box:'nrec',hint:'nrechint'};$('nrechint').textContent='';recUI();
   $('nmeta').textContent=n?'Created '+new Date(n.created).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+' · edited '+ago(n.updated):'';
@@ -441,11 +584,12 @@ $('ncopy').onclick=()=>{const t=($('nt').value+'\n\n'+$('nb').value).trim();try{
 async function saveNote(){const title=$('nt').value.trim(),body=$('nb').value;
   if(!title&&!body.trim()&&!draft.blob&&!draft.audio)return curNote||null;
   const n=curNote||{id:uid(),created:Date.now()};n.audio=await commitDraft(curNote?.audio);draft.blob=null;draft.audio=n.audio;
-  Object.assign(n,{title,body,pinned:nPinned,color:nColor,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
-$('nsave').onclick=async()=>{stopVoice();await saveNote();show('notes');renderNotes()};
+  Object.assign(n,{title,body,pinned:nPinned,color:nColor,folder:$('nfolder').value,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
+const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else{show('folder');renderNotes()}};
+$('nsave').onclick=async()=>{stopVoice();await saveNote();leaveNote()};
 $('nback').onclick=$('nsave').onclick;
-$('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();show('notes');renderNotes();
-  toast('Note deleted',()=>{S.notes.splice(i,0,n);save();renderNotes()});setTimeout(()=>{if(!S.notes.includes(n)&&n.audio)aDel(n.audio)},6000)};
+$('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();leaveNote();
+  toast('Note deleted',()=>{S.notes.splice(i,0,n);save();renderNotes();renderHome()});setTimeout(()=>{if(!S.notes.includes(n)&&n.audio)aDel(n.audio)},6000)};
 $('nalarm').onclick=async()=>{const n=await saveNote();if(!n){toast('Write something first');return}openAlarm(null,n)};
 
 /* ---------- alarms ---------- */
@@ -455,11 +599,11 @@ function nextAt(a,from=Date.now()){const[h,m]=a.time.split(':').map(Number);if(a
   for(let i=0;i<8;i++){const d=new Date(from);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);if(d.getTime()<=from)continue;if(!a.days.length||a.days.includes(d.getDay()))return d.getTime()}return null}
 const inTxt=t=>{if(!t)return '';const mins=Math.round((t-Date.now())/60000);if(mins<1)return 'in less than a minute';const h=Math.floor(mins/60),m=mins%60;return ('in '+(h?h+' h ':'')+(m?m+' min':'')).trim()};
 function renderAlarms(){const list=[...S.alarms].sort((a,b)=>a.time.localeCompare(b.time));
-  $('alist').innerHTML=list.length?list.map(a=>{const nt=S.notes.find(n=>n.id===a.noteId),na=a.on?nextAt(a):null;
+  $('alist').innerHTML=list.length?list.map(a=>{const rg=a.ring&&a.ring.kind!=='none'?'<span class="chip">'+esc(a.ring.kind==='file'?(a.ring.name||'My song'):(TONES.find(t=>t.k===a.ring.id)||{n:'Tone'}).n)+'</span>':'';const nt=S.notes.find(n=>n.id===a.noteId),na=a.on?nextAt(a):null;
     return '<article class="card a'+(a.on?'':' off')+'" data-id="'+esc(a.id)+'"><div><div class="tm">'+esc(fmtT(a.time))+'</div><div class="lb">'+esc(a.label||'Alarm')+'</div>'+
     '<div class="rp">'+esc(repText(a.days))+(na?' · '+esc(inTxt(na)):'')+(a.snoozeAt&&a.snoozeAt>Date.now()?' · snoozed':'')+'</div>'+
-    '<div class="meta" style="margin-top:6px">'+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+
-    LAYERS.filter(l=>a.mix[l.k]>0).slice(0,3).map(l=>'<span class="chip">'+l.n+'</span>').join('')+'</div></div>'+
+    '<div class="meta" style="margin-top:6px">'+rg+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+
+    LAYERS.filter(l=>(a.mix||{})[l.k]>0).slice(0,3).map(l=>'<span class="chip">'+l.n+'</span>').join('')+'</div></div>'+
     '<label class="tg"><input type="checkbox" data-tg'+(a.on?' checked':'')+' aria-label="Alarm on"></label></article>'}).join('')
    :'<div class="card empty"><h2>No alarms</h2><p>Tap + to set one. Mix a background sound with your own voice note.</p></div>';
   const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];
@@ -468,13 +612,13 @@ $('alist').addEventListener('click',e=>{const card=e.target.closest('[data-id]')
   if(e.target.matches('[data-tg]')){a.on=e.target.checked;a.snoozeAt=null;save();renderAlarms();if(a.on)toast('Alarm set for '+inTxt(nextAt(a)));return}
   if(e.target.closest('.tg'))return;openAlarm(a)});
 let curA=null,ed=null;
-const defAlarm=()=>({time:'07:00',days:[],label:'',noteId:'',read:true,mix:{...PRESETS.Gentle},vvol:1,vdel:3,vrep:30,fade:10,vol:.8,snooze:9,vib:true,voice:null});
+const defAlarm=()=>({ring:{kind:'none'},time:'07:00',days:[],label:'',noteId:'',read:true,mix:{...PRESETS.Gentle},vvol:1,vdel:3,vrep:30,fade:10,vol:.8,snooze:9,vib:true,voice:null});
 function openAlarm(a,note){stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
   if(!a){const d=new Date(Date.now()+60*60e3);ed.time=pad(d.getHours())+':'+pad(d.getMinutes());if(note){ed.noteId=note.id;ed.label=note.title||''}}
   $('atitle').textContent=a?'Edit alarm':'New alarm';$('adel').style.visibility=a?'visible':'hidden';
   $('atime').value=ed.time;$('alabel').value=ed.label;$('aread').checked=ed.read;$('avib').checked=ed.vib;
   $('anote').innerHTML='<option value="">None</option>'+[...S.notes].sort((x,y)=>y.updated-x.updated).map(n=>'<option value="'+esc(n.id)+'"'+(n.id===ed.noteId?' selected':'')+'>'+esc((n.title||'Untitled').slice(0,50))+(n.audio?' (voice)':'')+'</option>').join('');
-  daysUI();layersUI();presetUI();
+  if(!ed.ring)ed.ring={kind:'none'};ringChips('arng','arngf',ed,true);daysUI();layersUI();presetUI();
   [['vvol',ed.vvol*100],['vdel',ed.vdel],['vrep',ed.vrep],['afade',ed.fade],['amvol',ed.vol*100],['asnz',ed.snooze]].forEach(([k,v])=>{$(k).value=v;outp(k)});
   draft={blob:null,audio:ed.voice,box:'arec',hint:'arechint'};$('arechint').textContent='';recUI();$('aprev').textContent='Preview';show('alarm')}
 function daysUI(){$('adays').innerHTML=DORDER.map(d=>'<button type="button" data-d="'+d+'" aria-pressed="'+ed.days.includes(d)+'" aria-label="'+DN[d]+'">'+DN[d][0]+'</button>').join('');$('arep').textContent=repText(ed.days)}
@@ -507,7 +651,7 @@ function fire(a){ringing=a;const n=S.notes.find(x=>x.id===a.noteId);
   if(a.vib&&navigator.vibrate){const v=()=>{try{navigator.vibrate([400,200,400])}catch(e){}};v();vibT=setInterval(v,2000)}
   try{if(window.Notification&&Notification.permission==='granted')new Notification(a.label||'Alarm',{body:fmtT(a.time)})}catch(e){}}
 function endRing(){stopAll();clearInterval(clockT);clearInterval(vibT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('ov').classList.remove('on');const a=ringing;ringing=null;return a}
-$('ostop').onclick=()=>{const a=endRing();if(a){a.snoozeAt=null;if(!a.days.length)a.on=false;save();renderAlarms();renderNotes()}};
+$('ostop').onclick=()=>{const a=endRing();if(a){a.snoozeAt=null;if(!a.days.length)a.on=false;if(a.quick)S.alarms=S.alarms.filter(x=>x!==a);save();renderAlarms();renderHome()}};
 $('osnz').onclick=()=>{const a=endRing();if(a){a.snoozeAt=Date.now()+a.snooze*60e3;save();renderAlarms();toast('Snoozed for '+a.snooze+' min')}};
 function check(){if(ringing)return;const now=new Date(),t=now.getTime(),key=dayKey(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes());
   for(const a of S.alarms){if(!a.on)continue;
@@ -517,26 +661,27 @@ $('arm').onclick=async()=>{ac();if(ctx){const t=ctx.currentTime;tone(ctx.destina
   try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}toast('Sound on. Keep the app open for alarms.')};
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()},{passive:true});
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){check();renderAlarms();renderNotes();if(wake)try{wake=await navigator.wakeLock.request('screen')}catch(e){}}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){check();renderAlarms();renderHome();if(wake)try{wake=await navigator.wakeLock.request('screen')}catch(e){}}});
 
 /* ---------- navigation ---------- */
-let tab='notes';
-function show(v){for(const k of['notes','note','alarms','alarm'])$('v-'+k).classList.toggle('on',k===v);
-  if(v==='notes'||v==='alarms'){tab=v;$('t-notes').setAttribute('aria-current',v==='notes');$('t-alarms').setAttribute('aria-current',v==='alarms')}
-  const list=v==='notes'||v==='alarms';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':'New note');scrollTo(0,0)}
-$('t-notes').onclick=()=>{show('notes');renderNotes()};$('t-alarms').onclick=()=>{show('alarms');renderAlarms()};
-$('fab').onclick=()=>tab==='alarms'?openAlarm():openNote();
+let tab='home';
+function show(v){for(const k of['home','folder','note','alarms','alarm'])$('v-'+k).classList.toggle('on',k===v);
+  if(v==='home'||v==='alarms'){tab=v;$('t-home').setAttribute('aria-current',v==='home');$('t-alarms').setAttribute('aria-current',v==='alarms')}
+  const list=v==='home'||v==='alarms'||v==='folder';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':'New note');scrollTo(0,0)}
+$('t-home').onclick=()=>{show('home');renderHome()};$('t-alarms').onclick=()=>{show('alarms');renderAlarms()};
+$('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm();if($('v-home').classList.contains('on'))curF='';openNote()};
 
 /* ---------- boot ---------- */
 (async()=>{document.title=APP_NAME;$('brand').innerHTML=esc(APP_NAME.replace(/\.$/,''))+(APP_NAME.endsWith('.')?'<span class="dot2">.</span>':'');$('today').textContent=new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
   idb=await openDB();const st=await kvGet('app2');
-  if(st&&st.notes)S=Object.assign(S,st);
-  else{const t=Date.now();S.notes=[
-    {id:uid(),created:t,updated:t,title:'This week',body:'[x] Book dentist appointment\n[ ] Send invoice to client\n[ ] Renew gym membership\n#todo',pinned:true,color:'#38d9ff',audio:null},
-    {id:uid(),created:t-1,updated:t-60e3,title:'Morning routine',body:'Water, 10 min stretch, review today\'s top 3 tasks.\n#habits',pinned:false,color:'#b6ff3b',audio:null}];
+  if(st&&st.notes){S=Object.assign(S,st);S.folders=S.folders||[]}
+  else{const t=Date.now();S.folders=[{id:'fwork',name:'Work',color:'#38d9ff',created:t},{id:'fpers',name:'Personal',color:'#b6ff3b',created:t}];S.notes=[
+    {id:uid(),created:t,updated:t,title:'This week',body:'[x] Book dentist appointment\n[ ] Send invoice to client\n[ ] Renew gym membership\n#todo',pinned:true,color:'#38d9ff',audio:null,folder:'fwork'},
+    {id:uid(),created:t-1,updated:t-60e3,title:'Morning routine',body:'Water, 10 min stretch, review today\'s top 3 tasks.\n#habits',pinned:false,color:'#b6ff3b',audio:null,folder:'fpers'},
+    {id:uid(),created:t-2,updated:t-120e3,title:'App idea',body:'Floating home screen, quick alarm with my own song.',pinned:false,color:'',audio:null,folder:''}];
    S.alarms=[{id:uid(),...defAlarm(),time:'07:00',days:[1,2,3,4,5],label:'Wake up',noteId:S.notes[1].id,on:false,snoozeAt:null,lastKey:''}];save()}
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  renderNotes();renderAlarms();setInterval(check,1000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
+  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(()=>{if($('v-home').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
 }
 </script>
 </body>
