@@ -12,7 +12,7 @@
 <title>Noted.</title>
 <meta name="claude:search" content="Noted. is a warm, colourful productivity app organised by activity folders that hold notes, sub-folders, documents, reminders and planned emails, whose calm home screen shows a curved quick-alarm banner and floating folder bubbles, with a light video-game feel (bright colourful tiles with a subtle comic-book outline style in light or dark mode, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Inter+Tight:wght@600;700&family=Nunito+Sans:wght@400;600;700&family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, serious, efficient; a tool you trust with your mornings
    IDEA: a pocket notebook paired with a bedside clock radio and its mixing knobs
@@ -317,8 +317,8 @@ h3{font-weight:700}
 nav{background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line)}
 nav button[aria-current=true] svg{filter:none}
 .seg button[aria-pressed=true],.tags button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-/* times are written in marker */
-.a .tm,.rw .tm2,.big-time,.ov .now{font-family:var(--hud);font-weight:800;letter-spacing:-.01em}
+/* times: clean and confident, set apart from the marker headings */
+.a .tm,.rw .tm2,.big-time,.ov .now,.qa input[type=time],.qbtn .go{font-family:"Inter Tight",Inter,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .a .tm{font-size:40px}.a:not(.off) .tm{color:var(--acc);text-shadow:none}.a:not(.off){border-color:transparent}
 .rw .tm2{color:var(--acc)}
 .big-time{border:0;box-shadow:var(--sh);color:var(--acc)}
@@ -337,8 +337,13 @@ nav button[aria-current=true] svg{filter:none}
 .cloud{gap:20px 14px;padding-top:4px}
 .bub{background:var(--c);border:6px solid var(--peel);box-shadow:0 7px 14px -5px rgba(31,42,68,.4);transition:rotate .2s}
 .cloud .bub:nth-child(3n+1){rotate:-6deg}.cloud .bub:nth-child(3n+2){rotate:5deg}.cloud .bub:nth-child(3n){rotate:-2deg}
-.bub::before{display:none}
-.cloud:not(.mini-cloud) .bub:not(.add){width:max(var(--s),112px);height:max(var(--s),112px)}
+/* activities are folder-shaped stickers: a body plus a tab */
+.cloud .bub{--w:max(var(--s),112px);width:calc(var(--w)*1.22);height:calc(var(--w)*.86);border-radius:8px 16px 16px 16px;margin-top:22px}
+.mini-cloud .bub{--w:max(var(--s),92px)}
+.cloud .bub:nth-child(n){margin-top:22px}
+.cloud .bub:not(.add)::before{display:block;content:"";position:absolute;left:-6px;top:-24px;width:46%;height:30px;rotate:none;opacity:1;background:var(--c);border:6px solid var(--peel);border-bottom:0;border-radius:12px 14px 0 0;transform:none}
+.bub.pic::before{background:color-mix(in srgb,var(--c) 70%,#1f2a44);opacity:1}
+.bub.add{border-radius:16px}
 .bub{padding:6px}.bub b{font:800 15px/1.05 var(--hud);letter-spacing:-.03em;text-shadow:none;max-width:94%}
 .bub.pic{background:linear-gradient(rgba(10,12,20,.1),rgba(10,12,20,.5)),var(--img) center/cover}
 .cnt2{animation:none;right:-10px;top:-10px}
@@ -352,13 +357,13 @@ nav button[aria-current=true] svg{filter:none}
 .sheet .card.qa{background:var(--note);color:var(--noteink);border:0;box-shadow:none;border-radius:6px 6px 0 0}
 .qa h2{font-size:26px}.qa .hd span,.qa .l{color:var(--noteink)!important;font-weight:700}
 .qa .hint{color:rgba(31,42,68,.75)}
-.qa input[type=time]{color-scheme:light;background:#fff!important;color:var(--noteink)!important;font:800 40px var(--hud);border:0!important;border-radius:10px;box-shadow:0 2px 0 rgba(31,42,68,.15)}
+.qa input[type=time]{color-scheme:light;background:#fff!important;color:var(--noteink)!important;font-size:40px;border:0!important;border-radius:10px;box-shadow:0 2px 0 rgba(31,42,68,.15)}
 .qa .btn.pri{background:var(--noteink);border:0;color:var(--note);box-shadow:0 3px 0 rgba(0,0,0,.35);min-width:80px;font-size:17px}
 .qa .seg button{background:rgba(255,255,255,.45);border:2px solid var(--noteink);color:var(--noteink)}
 .qa .seg button[aria-pressed=true]{background:var(--noteink);border-color:var(--noteink);color:var(--note)}
 /* ringing: the note fills the screen */
 .ov{background:var(--note);color:var(--noteink)}
-.ov .now{color:var(--noteink);text-shadow:none;font-size:clamp(84px,28vw,128px)}
+.ov .now{color:var(--noteink);text-shadow:none;font-size:clamp(84px,28vw,128px);letter-spacing:-.05em}
 .ov .lbl{font-family:var(--hud);font-weight:800;font-size:24px}.ov .nt{color:rgba(31,42,68,.8)}
 .ov .wave i{background:var(--noteink)}
 .ov .btns .btn{background:rgba(255,255,255,.55);border:2px solid var(--noteink);color:var(--noteink)}
