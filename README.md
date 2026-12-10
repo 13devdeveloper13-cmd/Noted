@@ -14,4 +14,4 @@ This is v1, a single-page web app served by GitHub Pages. Open it on your phone 
 
 Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
 
-Two looks, picked under Alarms > Look: **Bedside radio** (default: sage enamel, oxblood keys, an amber tuning window for every time, a tuning dial for the quick alarm, and folder knobs whose pointer turns as they fill) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
+Two looks, picked under Alarms > Look: **Sticker notebook** (default: dotted notebook paper, ballpoint blue, a yellow sticky note for the quick alarm and the ringing screen, folders as tilted die-cut stickers, Shantell Sans headings) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
