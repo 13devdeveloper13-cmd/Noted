@@ -2,7 +2,7 @@
 
 A focused productivity app for your phone, with a light game feel.
 
-- **Home:** floating cards for a quick alarm, Drafts and your own folders.
+- **Home:** calm and simple: one big quick-alarm bubble and floating folder bubbles (Drafts + your folders).
 - **Quick alarm:** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.
 - **Smart notes:** search, pin, colour labels, #tags, checklists, voice notes, copy, undo delete.
 - **Alarms with a sound mixer:** time and repeat days, a mix of background sounds (chime, rain, lo-fi, cinematic, ambient, birds), plus your own recorded voice note with its own volume, delay and repeat. Fade-in, snooze and vibration.
