@@ -2,7 +2,7 @@
 
 A focused productivity app for your phone, with a light game feel.
 
-- **Activities:** every folder is an activity. It can hold notes, sub-folders, documents (any file), its own reminders and planned emails.
+- **Activities:** every folder is an activity, with its own picture from your device. It can hold notes, sub-folders, documents (any file), its own reminders and planned emails.
 - **Planned emails:** several accounts and providers; at the planned time Noted. opens the email ready to send in Gmail, Outlook, Yahoo or your mail app. See [EMAIL_PLAN.md](EMAIL_PLAN.md) for the real inbox.
 - **Home:** calm and simple: one big quick-alarm bubble and floating folder bubbles (Drafts + your folders).
 - **Quick alarm:** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.
