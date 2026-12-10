@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="pop-comic">
+<html lang="en" data-skin="radio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff6ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14122a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e2e6de" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171b1d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Noted.">
 <link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
 <title>Noted.</title>
 <meta name="claude:search" content="Noted. is a warm, colourful productivity app organised by activity folders that hold notes, sub-folders, documents, reminders and planned emails, whose calm home screen shows a curved quick-alarm banner and floating folder bubbles, with a light video-game feel (bright colourful tiles with a subtle comic-book outline style in light or dark mode, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, serious, efficient; a tool you trust with your mornings
    IDEA: a pocket notebook paired with a bedside clock radio and its mixing knobs
@@ -20,7 +20,7 @@
    COLOUR and TYPE: theme module (Pop): airy light ground with colour blobs, coral action, blue and amber support; dark twin; Inter + Lilita One display, subtle comic outlines
    LAYOUT: calm home: one big quick-alarm bubble, floating folder bubbles; quick alarm opens in a sheet, folder lists, two-tab bar, full-screen ringing view */
 </style>
-<style id="theme">
+<style id="theme" class="skin-pop" media="not all">
 /* THEME MODULE: "Pop". Swap this block to change the look; every colour in the app reads these variables.
    Light by default, dark when the phone is in dark mode (or data-theme="dark"). */
 :root{color-scheme:light dark;
@@ -208,6 +208,7 @@ nav svg{width:22px;height:22px}
 .qbtn .go{font:400 15px var(--hud);background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:6px 12px;white-space:nowrap}
 .qbtn b{font:400 24px var(--hud)}.qbtn small{font-size:13px;opacity:.92}
 .qbtn:active{transform:scale(.98)}
+.qbtn .scale,.tuner{display:none}
 .cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 16px;padding:0 4px 20px}
 .bub{width:var(--s);height:var(--s);border-radius:50%;border:0;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,#fff 30%,var(--c)),var(--c) 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;box-shadow:var(--sh)}
 .bub{position:relative;contain:layout style;will-change:transform;transition:width .4s,height .4s}
@@ -252,7 +253,7 @@ nav svg{width:22px;height:22px}
 .fav{width:40px;height:40px;border-radius:50%;background:center/cover;border:2px solid var(--stroke,var(--line));flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style id="theme-comic">
+<style id="theme-comic" class="skin-pop" media="not all">
 /* THEME MODULE, part 2: subtle comic finish. Ink outlines, hard offset shadows, halftone dots, rounded bold display type. Remove this block for a flat look. */
 body{background-image:radial-gradient(70% 40% at 0% 0%,var(--blob1),transparent 70%),radial-gradient(60% 38% at 100% 30%,var(--blob2),transparent 70%),radial-gradient(80% 45% at 30% 100%,var(--blob3),transparent 70%);background-attachment:fixed}
 h1,h2,.qa h2,.fo b,.a .tm,.ov .now,.ov .lbl,.big-time,.mo .v,.fo .cnt,.ttl{font-family:var(--hud);font-weight:400;letter-spacing:.01em}
@@ -285,6 +286,109 @@ nav{border-top:2px solid var(--stroke)}
 
 @media(prefers-reduced-motion:reduce){.fl,.cnt2,.ping::after,.qbtn .zz{animation:none}}
 </style>
+<style id="theme-radio" class="skin-radio">
+/* THEME MODULE: "Bedside radio". Sage enamel case, oxblood keys, an amber tuning window for every time on screen,
+   and folder knobs whose pointer turns with how much they hold. Big Shoulders Display for dial numerals, Instrument Sans for reading. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e2e6de,#171b1d);--card:light-dark(#f4f5f0,#22282a);--ink:light-dark(#1d2631,#ece9df);--soft:light-dark(#56616b,#9ea7aa);
+--line:light-dark(#cad1c6,#343c3f);--well:light-dark(#e9ece4,#1c2123);
+--acc:light-dark(#93312c,#e07a6f);--accd:light-dark(#6a201d,#a8463e);--accs:light-dark(#efdcd7,#3b2522);--on:light-dark(#fff,#1a1210);
+--cy:light-dark(#2f5d62,#86bcbc);--gold:#f2a93b;--ok:light-dark(#2f7a4f,#5cc38a);--hot:var(--acc);--warn:light-dark(#b42318,#f07167);
+--blob1:transparent;--blob2:transparent;--blob3:transparent;
+--sh:light-dark(0 1px 2px rgba(29,38,49,.10),0 1px 2px rgba(0,0,0,.45));
+--hud:"Big Shoulders Display","Arial Narrow",sans-serif;--stroke:var(--line);--dots:transparent;
+--dial:#241e18;--glow:#f6b24a;--glowd:#8a7558;--brass:light-dark(#a8915f,#8d7a52);--needle:#e0483e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{background:var(--bg);font-family:"Instrument Sans",system-ui,-apple-system,sans-serif}
+h1,h2,.fo b,.ttl,.qa h2{font-family:var(--hud);font-weight:700;letter-spacing:.005em}
+h3{font-weight:600}
+.top h1{font-size:42px;font-weight:800;line-height:1}.top h1 .dot2{color:var(--acc)}
+.fhead h1{font-size:30px}.sec h2{font:600 14px "Instrument Sans",sans-serif;color:var(--soft)}
+.row3 i{font-family:"Instrument Sans",sans-serif}
+.card{border-radius:14px}
+.btn{border-radius:10px}
+.btn.pri,.fab{box-shadow:0 3px 0 var(--accd)}
+.btn.pri:active,.fab:active{box-shadow:0 0 0 var(--accd);transform:translateY(3px)}
+.fab{border-radius:50%}
+.pill{border:1px solid var(--line);box-shadow:var(--sh);border-radius:12px}.pill:active{transform:scale(.97)}
+.picprev,.fav{border:1px solid var(--line)}
+.n::before{width:4px;box-shadow:none}
+.cl input:checked{box-shadow:none}
+.tg input:checked{background:var(--acc)}
+nav button[aria-current=true] svg{filter:none}
+/* every time on screen sits in the amber tuning window */
+.a .tm,.rw .tm2{font-family:var(--hud);font-weight:700;display:inline-block;background:var(--dial);color:var(--glow);border-radius:8px;padding:0 10px;text-shadow:0 0 14px rgba(246,178,74,.45)}
+.a .tm{font-size:40px;line-height:1.15;margin-bottom:4px}.rw .tm2{font-size:19px;padding:1px 8px}
+.a:not(.off) .tm{color:var(--glow);text-shadow:0 0 14px rgba(246,178,74,.45)}.a:not(.off){border-color:var(--line)}
+.a.off .tm{color:var(--glowd);text-shadow:none}
+.big-time{font-family:var(--hud);background:var(--dial);color:var(--glow);border:0;text-shadow:0 0 18px rgba(246,178,74,.45);font-size:56px;letter-spacing:.01em}
+.big-time::-webkit-calendar-picker-indicator{filter:invert(.75) sepia(1) saturate(3)}
+.plus{color:var(--acc);text-shadow:none}
+/* home: the faceplate */
+.qbtn{grid-template-columns:auto minmax(0,1fr) auto;min-height:0;margin:16px 0 34px;padding:16px 18px 54px;border-radius:18px;border:0;background:var(--dial);color:#ede6d6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 0 0 4px var(--card),0 0 0 5px var(--line),var(--sh)}
+.qbtn::before,.qbtn .zz{display:none}
+.qbtn .qi{width:52px;height:52px;background:light-dark(#93312c,#b8443b);color:#fff;border:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.qbtn .qi svg{width:28px;height:28px}
+.qbtn b{font:700 28px/1 var(--hud);text-shadow:none;letter-spacing:.01em}.qbtn small{color:#c9bea8;opacity:1;margin-top:4px}
+.qbtn .go{font:700 22px var(--hud);background:none;border:0;padding:0;color:var(--glow);text-shadow:0 0 14px rgba(246,178,74,.5)}
+.qbtn .scale{display:block;position:absolute;left:18px;right:18px;bottom:14px;height:22px;
+  background:repeating-linear-gradient(90deg,var(--glowd) 0 1px,transparent 1px calc(100% / 24)) bottom/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--glow) 0 2px,transparent 2px calc(100% / 6 - .34px)) bottom/100% 14px no-repeat;opacity:.9}
+.qbtn .scale i{position:absolute;left:var(--p,17%);bottom:-4px;width:3px;height:30px;margin-left:-1px;border-radius:2px;background:var(--needle);box-shadow:0 0 10px rgba(224,72,62,.7);transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.qbtn:active{transform:scale(.99)}
+/* folder knobs: pointer angle shows how full the folder is */
+.fl{animation:none}
+.cloud{gap:22px 22px;padding-top:6px}
+.bub{background:color-mix(in srgb,var(--c) 84%,#1d2631);border:0;box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--line),0 3px 6px rgba(29,38,49,.18);text-shadow:none}
+.bub::before{left:7%;top:7%;width:86%;height:86%;border-radius:50%;background:linear-gradient(#fff,#fff) 50% 0/3px 15% no-repeat;opacity:.85;transform:rotate(var(--k,-135deg));transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.bub.pic::before{opacity:.85}
+.bub b{font:700 18px/1.05 var(--hud);letter-spacing:.01em;text-shadow:none}
+.row3 i{background:rgba(0,0,0,.22)}
+.cnt2{width:auto;min-width:30px;height:26px;right:-8px;top:-4px;padding:0 7px;border-radius:7px;background:var(--dial);box-shadow:0 0 0 2px var(--card);animation:none}
+.cnt2 .burst{display:none}.cnt2 em{font:700 16px var(--hud);color:var(--glow)}
+.ping{background:var(--needle);border-color:var(--card)}.ping::after{border-color:var(--needle)}
+.bub.empty{filter:saturate(.55)}
+.bub.add{box-shadow:none;border:2px dashed color-mix(in srgb,var(--soft) 55%,transparent)}
+.bub.add::before{display:none}
+/* quick alarm sheet: the tuner */
+.sheet .card.qa{background:var(--dial);color:#ede6d6;border:0;border-radius:22px 22px 0 0;box-shadow:none}
+.qa .hd span{color:#c9bea8!important;font-weight:500}
+.qa h2{font-size:24px;color:#ede6d6}
+.qa input[type=time]{color-scheme:dark;background:#16120e!important;color:var(--glow)!important;font:700 44px var(--hud);text-shadow:0 0 18px rgba(246,178,74,.45);border:1px solid #3a3128!important;border-radius:10px}
+.qa input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.75) sepia(1) saturate(3)}
+.qa .btn.pri{background:var(--needle);border:0;color:#fff;box-shadow:0 3px 0 #8e2620;min-width:84px;font-size:17px}
+.qa .seg button{background:none;border:1px solid #4a3f33;color:#d9cfbb}
+.qa .seg button[aria-pressed=true]{background:var(--glow);border-color:var(--glow);color:var(--dial);box-shadow:none}
+.qa .l{color:#d9cfbb!important}.qa .hint{color:#b5aa94}
+.tuner{display:block;position:relative;margin:2px 0 12px;padding-bottom:20px}
+.tuner input{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;background:
+  repeating-linear-gradient(90deg,#6d5d48 0 1px,transparent 1px calc((100% - 6px) / 24)) 3px 100%/calc(100% - 6px) 10px no-repeat,
+  repeating-linear-gradient(90deg,var(--glow) 0 2px,transparent 2px calc((100% - 6px) / 6 - .34px)) 3px 100%/calc(100% - 6px) 18px no-repeat;cursor:ew-resize;accent-color:var(--needle)}
+.tuner input::-webkit-slider-runnable-track{height:46px;background:none}
+.tuner input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:46px;border-radius:3px;background:var(--needle);box-shadow:0 0 12px rgba(224,72,62,.8)}
+.tuner input::-moz-range-track{height:46px;background:none}
+.tuner input::-moz-range-thumb{width:6px;height:46px;border:0;border-radius:3px;background:var(--needle);box-shadow:0 0 12px rgba(224,72,62,.8)}
+.tuner input:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+.tuner .marks{position:absolute;left:3px;right:3px;bottom:0;height:16px;font:600 13px var(--hud);color:#c9bea8}
+.tuner .marks span{position:absolute;translate:-50% 0}.tuner .marks span:first-child{translate:0}.tuner .marks span:last-child{translate:-100% 0}
+/* ringing: the whole screen becomes the window */
+.ov{background:radial-gradient(60% 40% at 50% 24%,rgba(246,178,74,.16),transparent 70%),var(--dial);color:#ede6d6}
+.ov .now{font-family:var(--hud);font-weight:800;color:var(--glow);text-shadow:0 0 34px rgba(246,178,74,.55);font-size:clamp(84px,30vw,136px)}
+.ov .lbl{font-family:var(--hud);font-size:26px;font-weight:700}.ov .nt{color:#c9bea8}
+.ov .wave i{background:var(--glow)}
+.ov .btns .btn{background:#2f281f;border-color:#4a3f33;color:#ede6d6}.ov .btns .btn.pri{background:var(--needle);border:0;box-shadow:0 3px 0 #8e2620}
+.toast{border-radius:10px}
+@media(prefers-reduced-motion:reduce){.qbtn .scale i,.bub::before{transition:none}}
+</style>
+<script>
+/* Pick the look before first paint. Radio is the default; Pop is kept as an option. */
+(function(){var s;try{s=localStorage.getItem('noted-skin')}catch(e){}
+window.setSkin=function(k){k=k==='pop'?'pop':'radio';document.documentElement.dataset.skin=k;
+ document.querySelectorAll('style.skin-pop').forEach(function(el){el.media=k==='pop'?'all':'not all'});
+ document.querySelectorAll('style.skin-radio').forEach(function(el){el.media=k==='radio'?'all':'not all'});
+ var m=document.querySelectorAll('meta[name=theme-color]');if(m.length>1){m[0].content=k==='pop'?'#fff6ee':'#e2e6de';m[1].content=k==='pop'?'#14122a':'#171b1d'}
+ try{localStorage.setItem('noted-skin',k)}catch(e){}};
+setSkin(s||'radio')})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -302,7 +406,7 @@ nav{border-top:2px solid var(--stroke)}
   <div class="search" id="hsbox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="hq" type="search" placeholder="Search all notes" aria-label="Search all notes"></div>
   <div id="hres"></div>
   <div id="hfold">
-    <button class="qbtn" id="qopen"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg></span><span class="zz" aria-hidden="true">z<small style="font-size:12px">z</small></span><span class="qt"><b>Quick alarm</b><small id="qnext">Set one in seconds</small></span><span class="go">+15</span></button>
+    <button class="qbtn" id="qopen"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg></span><span class="zz" aria-hidden="true">z<small style="font-size:12px">z</small></span><span class="qt"><b>Quick alarm</b><small id="qnext">Set one in seconds</small></span><span class="go" id="qgo">+15</span><span class="scale" aria-hidden="true"><i id="qneedle"></i></span></button>
     <div class="cloud" id="folders"></div>
   </div>
 </section>
@@ -356,6 +460,8 @@ nav{border-top:2px solid var(--stroke)}
   <div class="card banner" id="armb"><p>Turn on sound so alarms can ring.</p><button class="mini" id="arm">Turn on</button></div>
   <div id="alist"></div>
   <div class="card info">
+    <h3>Look</h3>
+    <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="radio">Bedside radio</button><button type="button" data-k="pop">Pop</button></div>
     <h3>Good to know</h3>
     <ul>
       <li>This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
@@ -430,6 +536,7 @@ nav{border-top:2px solid var(--stroke)}
   <div class="card qa">
     <div class="hd"><h2>Quick alarm</h2><span id="qain">in 15 min</span></div>
     <div class="tr"><input type="time" id="qat" aria-label="Quick alarm time"><button class="btn pri" id="qago">Set</button></div>
+    <div class="tuner"><input type="range" id="qtune" min="0" max="12" step="1" value="2" aria-label="Minutes from now"><div class="marks" aria-hidden="true"><span style="left:0">5m</span><span style="left:33.3%">30m</span><span style="left:50%">1h</span><span style="left:66.7%">2h</span><span style="left:83.3%">4h</span><span style="left:100%">8h</span></div></div>
     <div class="seg sm" id="qaq" style="margin-bottom:12px"><button type="button" data-m="5">+5 min</button><button type="button" data-m="10">+10</button><button type="button" data-m="15" aria-pressed="true">+15</button><button type="button" data-m="30">+30</button><button type="button" data-m="60">+1 h</button><button type="button" data-m="480">+8 h</button></div>
     <span class="l">Sound</span>
     <div class="seg sm" id="qas"></div>
@@ -617,10 +724,14 @@ ringFile.addEventListener('change',async()=>{const f=ringFile.files[0];ringFile.
 
 /* ---------- quick alarm ---------- */
 const QA={ring:{kind:'tone',id:'classic'},mins:15};
-function qaSetMins(m){QA.mins=m;const d=new Date(Date.now()+m*60e3);$('qat').value=pad(d.getHours())+':'+pad(d.getMinutes());
+const QSTEPS=[5,10,15,20,30,45,60,90,120,180,240,360,480];
+function qaDial(m){const i=QSTEPS.indexOf(m),t=$('qtune');if(i>=0){t.value=i;t.setAttribute('aria-valuetext',m<60?m+' minutes':(m/60)+' hours')}
+  const p=(i>=0?i:2)/12*100;$('qneedle').style.left=p+'%';$('qgo').textContent=m<60?'+'+m:'+'+(m/60)+' h'}
+function qaSetMins(m){QA.mins=m;qaDial(m);const d=new Date(Date.now()+m*60e3);$('qat').value=pad(d.getHours())+':'+pad(d.getMinutes());
   document.querySelectorAll('#qaq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));qaInfo()}
 function qaWhen(){const[h,m]=($('qat').value||'00:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()}
 function qaInfo(){$('qain').textContent=inTxt(qaWhen())}
+$('qtune').addEventListener('input',e=>qaSetMins(QSTEPS[+e.target.value]));
 $('qaq').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)qaSetMins(+b.dataset.m)});
 $('qat').addEventListener('input',()=>{document.querySelectorAll('#qaq button').forEach(b=>b.setAttribute('aria-pressed','false'));qaInfo()});
 bindRing('qas','qafile',()=>QA,false);
@@ -678,8 +789,8 @@ function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/
   const st=stats(id),tot=st.n+st.d+st.k+st.r+st.e,sz=small?Math.round(78+8*Math.sqrt(Math.min(tot,30))):Math.round(96+15*Math.sqrt(Math.min(tot,40)));
   const due=id?S.emails.some(m=>m.status==='due'||(m.status==='planned'&&m.at-Date.now()<864e5)&&[id,...kids(id).map(k=>k.id)].includes(m.folder)):false;
   const row=['n','d','r','e','k'].filter(k=>st[k]).slice(0,small?2:3).map(k=>'<i>'+MI[k]+st[k]+'</i>').join('');
-  const dur=(5.5+(i*1.37)%3).toFixed(2);
-  return '<button class="bub fl'+(pic?' pic':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+'">'+
+  const dur=(5.5+(i*1.37)%3).toFixed(2),k=Math.round(-135+270*Math.min(tot,20)/20);
+  return '<button class="bub fl'+(pic?' pic':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;--k:'+k+'deg;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+'">'+
    (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
    '<b>'+esc(name)+'</b>'+(row?'<span class="row3">'+row+'</span>':'<small>Empty</small>')+'</button>'}
 function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
@@ -692,6 +803,8 @@ function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   renderMo()}
 $('hsearch').onclick=()=>{const b=$('hsbox');b.hidden=!b.hidden;if(!b.hidden)$('hq').focus();else{$('hq').value='';hq='';renderHome()}};
 $('mo').onclick=()=>toast($('mot').textContent+' today · '+$('mos').textContent+' streak');
+function skinUI(){document.querySelectorAll('#skin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===document.documentElement.dataset.skin))}
+$('skin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){setSkin(b.dataset.k);skinUI()}});skinUI();
 $('qopen').onclick=()=>{qaSetMins(QA.mins);$('qsheet').classList.add('on')};
 $('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$('qsheet').classList.remove('on')}});
 $('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});

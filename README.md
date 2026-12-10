@@ -14,4 +14,4 @@ This is v1, a single-page web app served by GitHub Pages. Open it on your phone 
 
 Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
 
-The colour theme lives in one block (`<style id="theme">` in index.html) so it can be swapped. Light and dark themes are planned.
+Two looks, picked under Alarms > Look: **Bedside radio** (default: sage enamel, oxblood keys, an amber tuning window for every time, a tuning dial for the quick alarm, and folder knobs whose pointer turns as they fill) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
