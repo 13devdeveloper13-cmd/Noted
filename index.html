@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Noted.</title>
-<meta name="claude:search" content="Noted. is a focused productivity app whose calm home screen shows one big quick-alarm bubble and floating folder bubbles, with a light video-game feel (bright colourful tiles with a subtle comic-book outline style in light or dark mode, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
+<meta name="claude:search" content="Noted. is a focused productivity app organised by activity folders that hold notes, sub-folders, documents, reminders and planned emails, whose calm home screen shows one big quick-alarm bubble and floating folder bubbles, with a light video-game feel (bright colourful tiles with a subtle comic-book outline style in light or dark mode, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -213,6 +213,18 @@ nav svg{width:22px;height:22px}
 .bub.add{background:none;color:var(--soft);border:2px dashed color-mix(in srgb,var(--soft) 60%,transparent);box-shadow:none}
 .bub.add svg{width:24px;height:24px}
 .bub:active{transform:scale(.94)}
+.crumb{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid var(--stroke,var(--line));border-radius:16px;padding:8px 4px;background:var(--card);font-weight:600;font-size:12px;min-height:58px;box-shadow:2px 3px 0 var(--stroke,transparent)}
+.pill svg{width:20px;height:20px}.pill:active{transform:translate(2px,3px);box-shadow:none}
+.mini-cloud{justify-content:flex-start;gap:10px;padding:0 0 6px}.mini-cloud .bub{margin-top:0!important}
+.mini-cloud .bub b{font-size:14px}
+.rw{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:8px}
+.rw .ic2{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--well);flex:none;font:400 13px var(--hud);color:var(--cy)}
+.rw .ic2 svg{width:20px;height:20px}.rw .ic2 img{width:38px;height:38px;object-fit:cover;border-radius:10px}
+.rw .tx{flex:1;min-width:0}.rw .tx b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .tx small{color:var(--soft);font-size:12px}
+.rw .tm2{font:400 20px var(--hud);color:var(--acc)}
+#pvbody img{max-width:100%;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style id="theme-comic">
@@ -277,9 +289,14 @@ nav{border-top:2px solid var(--stroke)}
 <section class="view" id="v-folder">
   <div class="fhead">
     <button class="ib" id="fback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1 id="fname">Drafts</h1>
+    <div style="flex:1;min-width:0"><div class="crumb" id="fcrumb"></div><h1 id="fname">Drafts</h1></div>
     <button class="ib" id="fedit" aria-label="Rename or delete folder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
+  <div class="fbar" id="fbar"><button class="pill" id="fsub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Folder</button><button class="pill" id="fdoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Document</button><button class="pill" id="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Reminder</button><button class="pill" id="fmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button></div>
+  <div class="cloud mini-cloud" id="fsubs"></div>
+  <div id="frems"></div>
+  <div id="fmails"></div>
+  <div id="fdocs"></div>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search in this folder" aria-label="Search notes"></div>
   <div class="tags" id="tags"></div>
   <div id="nlist"></div>
@@ -403,7 +420,36 @@ nav{border-top:2px solid var(--stroke)}
     <input class="in" id="shn" maxlength="40" placeholder="Folder name, e.g. Work, Ideas, Groceries">
     <div><span class="l">Colour</span><div class="colors" id="shc"></div></div>
     <div class="row2"><button class="btn" id="shx">Cancel</button><button class="btn pri" id="shs">Save</button></div>
-    <button class="btn" id="shd" style="color:var(--warn)">Delete folder (notes move to Drafts)</button>
+    <button class="btn" id="shd" style="color:var(--warn)">Delete folder (its content moves up)</button>
+  </div>
+</div>
+<div class="sheet" id="pview" role="dialog" aria-modal="true" aria-label="Document preview"><div class="card" style="gap:10px"><strong id="pvname"></strong><div id="pvbody" style="max-height:60vh;overflow:auto;text-align:center"></div><div class="row2"><a class="btn" id="pvopen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Open</a><button class="btn pri" id="pvclose">Close</button></div></div></div>
+<div class="sheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="mst">
+  <div class="card" style="max-height:92vh;overflow:auto">
+    <h2 id="mst" style="font-size:20px">Plan an email</h2>
+    <div><label class="l" for="macc">From</label><select class="in" id="macc"></select></div>
+    <div id="mnew" class="panel" hidden>
+      <div class="row2"><div><label class="l" for="mprov">Provider</label><select class="in" id="mprov"><option>Gmail</option><option>Outlook</option><option>Yahoo</option><option>iCloud</option><option>Other</option></select></div>
+      <div><label class="l" for="maddr">Address</label><input class="in" id="maddr" type="email" placeholder="you@example.com"></div></div>
+      <button class="btn" id="maddok">Add account</button>
+    </div>
+    <div><label class="l" for="mto">To</label><input class="in" id="mto" type="email" multiple placeholder="name@example.com"></div>
+    <div><label class="l" for="msub">Subject</label><input class="in" id="msub" maxlength="140"></div>
+    <div><label class="l" for="mbody">Message</label><textarea class="in" id="mbody" style="min-height:120px"></textarea></div>
+    <div><label class="l" for="mat">Send at</label><input class="in" id="mat" type="datetime-local"></div>
+    <p class="hint" style="margin:0">At this time Noted. reminds you and opens the email ready to send in your mail app.</p>
+    <div class="row2"><button class="btn" id="mx">Cancel</button><button class="btn pri" id="ms">Save</button></div>
+    <button class="btn" id="mdel" style="color:var(--warn)">Delete planned email</button>
+  </div>
+</div>
+<div class="sheet" id="mdue" role="dialog" aria-modal="true" aria-labelledby="mdt">
+  <div class="card">
+    <div class="chip acc" style="justify-self:start">Planned email</div>
+    <h2 id="mdt" style="font-size:22px"></h2>
+    <p class="hint" id="mdi" style="margin:0"></p>
+    <a class="btn pri" id="mdopen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open in mail app</a>
+    <div class="row2"><button class="btn" id="mdlater">Remind in 1 h</button><button class="btn" id="mddone">Mark as sent</button></div>
+    <p class="hint" id="mdtxt" style="margin:0;word-break:break-all"></p>
   </div>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Undo</button></div>
@@ -430,7 +476,7 @@ const kvSet=async(k,v)=>{if(idb)return tx('kv','readwrite',s=>s.put(v,k));try{lo
 const aGet=id=>idb?tx('audio','readonly',s=>s.get(id)):Promise.resolve(mem['a_'+id]);
 const aSet=(id,b)=>idb?tx('audio','readwrite',s=>s.put(b,id)):(mem['a_'+id]=b,Promise.resolve());
 const aDel=id=>idb?tx('audio','readwrite',s=>s.delete(id)):(delete mem['a_'+id],Promise.resolve());
-let S={notes:[],alarms:[],folders:[],log:{},goal:5};
+let S={notes:[],alarms:[],folders:[],docs:[],emails:[],accounts:[],log:{},goal:5};
 const save=()=>kvSet('app2',S);
 
 /* ---------- audio engine ---------- */
@@ -593,13 +639,15 @@ const fName=id=>id?(S.folders.find(f=>f.id===id)?.name||'Drafts'):'Drafts';
 const inF=id=>S.notes.filter(n=>(S.folders.some(f=>f.id===n.folder)?n.folder:'')===(id||''));
 const ICF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 const ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-function bubble(id,name,col,i){const n=inF(id).length,sz=104+Math.min(5,n)*8;
-  return '<button class="bub fl" data-f="'+esc(id)+'" style="--c:'+esc(col)+';--s:'+sz+'px;animation-delay:-'+(i*1.7)+'s"><b>'+esc(name)+'</b><small>'+n+(n===1?' note':' notes')+'</small></button>'}
+const kids=id=>S.folders.filter(f=>(f.parent||'')===(id||'')&&id!==undefined);
+function bubble(id,name,col,i,small){const n=inF(id).length,k=id?kids(id).length:0,d=id?S.docs.filter(x=>x.folder===id).length:0,tot=n+k+d,sz=small?84:104+Math.min(5,tot)*8;
+  const sub=[n?n+(n===1?' note':' notes'):'',k?k+(k===1?' folder':' folders'):'',d?d+(d===1?' doc':' docs'):''].filter(Boolean).slice(0,small?1:2).join(' · ')||'Empty';
+  return '<button class="bub fl" data-f="'+esc(id)+'" style="--c:'+esc(col)+';--s:'+sz+'px;animation-delay:-'+(i*1.7)+'s"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></button>'}
 function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
   else $('hres').innerHTML='';
-  $('folders').innerHTML=bubble('','Drafts','#7a80a0',0)+S.folders.map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Folder</small></button>';
+  $('folders').innerHTML=bubble('','Drafts','#7a80a0',0)+S.folders.filter(f=>!f.parent).map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Folder</small></button>';
   const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. What do you need?';
   const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds';
   renderMo()}
@@ -610,18 +658,52 @@ $('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$
 $('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
 $('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
 $('hres').addEventListener('click',e=>listClick(e,renderHome));
-function openFolder(id){curF=id;query='';tagF='';$('q').value='';$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';show('folder');renderNotes()}
-$('fback').onclick=()=>{show('home');renderHome()};
+const fObj=id=>S.folders.find(f=>f.id===id);
+function path(id){const out=[];let f=fObj(id),g=0;while(f&&f.parent&&g++<20){f=fObj(f.parent);if(f)out.unshift(f.name)}return out}
+function openFolder(id){curF=id;query='';tagF='';$('q').value='';show('folder');renderFolder()}
+const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';
+const ICDOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+const thumbs={};
+async function thumb(d){if(thumbs[d.id]!==undefined)return;thumbs[d.id]='';if(!/^image\//.test(d.type))return;const b=await aGet(d.blob);if(b){thumbs[d.id]=URL.createObjectURL(b);const el=document.querySelector('[data-doc="'+d.id+'"] .ic2');if(el)el.innerHTML='<img alt="" src="'+thumbs[d.id]+'">'}}
+function renderFolder(){const id=curF,f=fObj(id);$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';$('fbar').hidden=!id;
+  const p=id?path(id):[];$('fcrumb').textContent=['Home',...p].join(' › ');
+  $('fsubs').innerHTML=id?kids(id).map((k,i)=>bubble(k.id,k.name,k.color,i,true)).join(''):'';
+  const rems=id?S.alarms.filter(a=>a.folder===id||(a.noteId&&S.notes.some(n=>n.id===a.noteId&&n.folder===id))):[];
+  $('frems').innerHTML=rems.length?'<div class="sec"><h2>Reminders</h2></div>'+rems.map(a=>'<div class="card rw" data-al="'+esc(a.id)+'"><span class="tm2">'+esc(fmtT(a.time))+'</span><span class="tx"><b>'+esc(a.label||'Reminder')+'</b><small>'+esc(repText(a.days))+(a.on?'':' · off')+'</small></span></div>').join(''):'';
+  const docs=id?S.docs.filter(d=>d.folder===id).sort((a,b)=>b.added-a.added):[];
+  $('fdocs').innerHTML=docs.length?'<div class="sec"><h2>Documents</h2><span>'+docs.length+'</span></div>'+docs.map(d=>'<div class="card rw" data-doc="'+esc(d.id)+'"><span class="ic2">'+(thumbs[d.id]?'<img alt="" src="'+thumbs[d.id]+'">':ICDOC)+'</span><span class="tx"><b>'+esc(d.name)+'</b><small>'+esc(fmtSize(d.size))+' · '+esc(ago(d.added))+'</small></span><button class="mini warn" data-ddel="'+esc(d.id)+'">Remove</button></div>').join(''):'';
+  const ms=id?S.emails.filter(m=>m.folder===id).sort((a,b)=>(a.status==='sent')-(b.status==='sent')||a.at-b.at):[];
+  $('fmails').innerHTML=ms.length?'<div class="sec"><h2>Planned emails</h2><span>'+ms.filter(m=>m.status!=='sent').length+' to send</span></div>'+ms.map(m=>{const ac=S.accounts.find(x=>x.id===m.account);
+    return '<div class="card rw" data-mail="'+esc(m.id)+'"'+(m.status==='sent'?' style="opacity:.6"':'')+'><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="tx"><b>'+esc(m.subject||'(no subject)')+'</b><small>'+esc((m.status==='sent'?'Sent · ':'')+'To '+(m.to||'?')+' · '+new Date(m.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(ac?' · '+ac.provider:''))+'</small></span></div>'}).join(''):'';
+  docs.forEach(thumb);renderNotes()}
+$('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFolder(f.parent);else{show('home');renderHome()}};
+$('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
+$('fsub').onclick=()=>openSheet(null,curF);
+$('frem').onclick=()=>openAlarm(null,null,curF);
+$('frems').addEventListener('click',e=>{const r=e.target.closest('[data-al]');if(!r)return;const a=S.alarms.find(x=>x.id===r.dataset.al);if(a)openAlarm(a)});
+const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
+$('fdoc').onclick=()=>docIn.click();
+docIn.addEventListener('change',async()=>{const fs=[...docIn.files];docIn.value='';for(const f of fs){const bid='d'+uid();await aSet(bid,f);S.docs.push({id:'x'+uid(),folder:curF,name:f.name,type:f.type||'',size:f.size,blob:bid,added:Date.now()})}save();renderFolder();if(fs.length)toast(fs.length===1?'Document added':fs.length+' documents added')});
+$('fdocs').addEventListener('click',async e=>{const del=e.target.closest('[data-ddel]');if(del){const d=S.docs.find(x=>x.id===del.dataset.ddel);if(!d)return;const i=S.docs.indexOf(d);S.docs.splice(i,1);save();renderFolder();
+    toast('Document removed',()=>{S.docs.splice(i,0,d);save();renderFolder()});setTimeout(()=>{if(!S.docs.includes(d))aDel(d.blob)},6000);return}
+  const r=e.target.closest('[data-doc]');if(!r)return;const d=S.docs.find(x=>x.id===r.dataset.doc);if(!d)return;const b=await aGet(d.blob);if(!b){toast('File not found on this device');return}
+  const url=URL.createObjectURL(b);$('pvname').textContent=d.name;$('pvopen').href=url;
+  $('pvbody').innerHTML=/^image\//.test(d.type)?'<img alt="" src="'+url+'">':/^audio\//.test(d.type)?'<audio controls src="'+url+'" style="width:100%"></audio>':/^video\//.test(d.type)?'<video controls src="'+url+'" style="width:100%"></video>':'<p class="hint">No preview for this file type. Tap Open to view it.</p>';
+  $('pview').classList.add('on')});
+$('pvclose').onclick=()=>$('pview').classList.remove('on');$('pview').addEventListener('click',e=>{if(e.target.id==='pview')$('pview').classList.remove('on')});
 let shF=null,shCol=FCOL[0];
 function shColors(){$('shc').innerHTML=FCOL.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===shCol)+'" style="--c:'+c+'" aria-label="colour"></button>').join('')}
 $('shc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCol=b.dataset.c;shColors()}});
-function openSheet(f){shF=f||null;shCol=f?.color||FCOL[S.folders.length%FCOL.length];$('sht').textContent=f?'Edit folder':'New folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
+let shParent='';
+function openSheet(f,parent){shF=f||null;shParent=parent||'';shCol=f?.color||FCOL[S.folders.length%FCOL.length];$('sht').textContent=f?'Edit folder':shParent?'New folder in '+fName(shParent):'New activity folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
 const closeSheet=()=>$('sheet').classList.remove('on');
 $('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
-  if(shF){shF.name=name;shF.color=shCol;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();toast(shF?'Folder updated':'Folder "'+name+'" created')};
-$('shd').onclick=()=>{const f=shF;if(!f)return;const moved=S.notes.filter(n=>n.folder===f.id);moved.forEach(n=>n.folder='');const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();show('home');renderHome();
-  toast('Folder deleted',()=>{S.folders.splice(i,0,f);moved.forEach(n=>n.folder=f.id);save();renderHome()})};
+  if(shF){shF.name=name;shF.color=shCol;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+$('shd').onclick=()=>{const f=shF;if(!f)return;const up=f.parent||'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id);
+  mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up||'');mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();
+  if(up)openFolder(up);else{show('home');renderHome()}
+  toast('Folder deleted. Its content moved '+(up?'up':'to Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);save();renderHome()})};
 $('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};
 
 function renderNotes(){const q=query.trim().toLowerCase(),base=inF(curF);
@@ -647,7 +729,7 @@ function colorsUI(){$('ncolors').innerHTML=COLORS.map(([c,n])=>'<button type="bu
 $('ncolors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){nColor=b.dataset.c;colorsUI()}});
 let backTo='folder';
 function openNote(n){backTo=$('v-home').classList.contains('on')?'home':'folder';curNote=n||null;
-  const fid=n?(S.folders.some(f=>f.id===n.folder)?n.folder:''):curF;$('nfolder').innerHTML='<option value="">Drafts</option>'+S.folders.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===fid?' selected':'')+'>'+esc(f.name)+'</option>').join('');$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
+  const fid=n?(S.folders.some(f=>f.id===n.folder)?n.folder:''):curF;$('nfolder').innerHTML='<option value="">Drafts</option>'+S.folders.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===fid?' selected':'')+'>'+esc([...path(f.id),f.name].join(' › '))+'</option>').join('');$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
   $('npin').setAttribute('aria-pressed',nPinned);$('ndel').hidden=!n;colorsUI();wc();
   draft={blob:null,audio:n?.audio||null,box:'nrec',hint:'nrechint'};$('nrechint').textContent='';recUI();
   $('nmeta').textContent=n?'Created '+new Date(n.created).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+' · edited '+ago(n.updated):'';
@@ -662,12 +744,48 @@ async function saveNote(){const title=$('nt').value.trim(),body=$('nb').value;
   if(!title&&!body.trim()&&!draft.blob&&!draft.audio)return curNote||null;
   const n=curNote||{id:uid(),created:Date.now()};n.audio=await commitDraft(curNote?.audio);draft.blob=null;draft.audio=n.audio;
   Object.assign(n,{title,body,pinned:nPinned,color:nColor,folder:$('nfolder').value,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
-const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else{show('folder');renderNotes()}};
+const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else{show('folder');renderFolder()}};
 $('nsave').onclick=async()=>{stopVoice();await saveNote();leaveNote()};
 $('nback').onclick=$('nsave').onclick;
 $('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();leaveNote();
   toast('Note deleted',()=>{S.notes.splice(i,0,n);save();renderNotes();renderHome()});setTimeout(()=>{if(!S.notes.includes(n)&&n.audio)aDel(n.audio)},6000)};
 $('nalarm').onclick=async()=>{const n=await saveNote();if(!n){toast('Write something first');return}openAlarm(null,n)};
+
+/* ---------- planned emails ---------- */
+let curM=null;
+const toLocal=t=>{const d=new Date(t);return dayKey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const parseLoc=v=>{const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():null};
+function accOpts(sel){$('macc').innerHTML=S.accounts.map(a=>'<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.provider+' · '+a.address)+'</option>').join('')+'<option value="+">+ Add an email account</option>';$('mnew').hidden=!!S.accounts.length;if(!S.accounts.length)$('macc').value='+'}
+function openMail(m){curM=m||null;$('mst').textContent=m?'Edit planned email':'Plan an email';accOpts(m?.account||S.accounts[0]?.id);
+  $('mto').value=m?.to||'';$('msub').value=m?.subject||'';$('mbody').value=m?.body||'';$('mat').value=toLocal(m?.at||Date.now()+60*60e3);$('mdel').hidden=!m;$('msheet').classList.add('on')}
+$('macc').addEventListener('change',()=>{$('mnew').hidden=$('macc').value!=='+'});
+$('maddok').onclick=()=>{const addr=$('maddr').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){toast('Enter a valid email address');return}
+  const a={id:'acc'+uid(),provider:$('mprov').value,address:addr};S.accounts.push(a);save();accOpts(a.id);$('maddr').value='';toast(a.provider+' account added')};
+$('mx').onclick=()=>$('msheet').classList.remove('on');$('msheet').addEventListener('click',e=>{if(e.target.id==='msheet')$('msheet').classList.remove('on')});
+$('ms').onclick=()=>{const acc=$('macc').value;if(acc==='+'||!acc){toast('Add the account you send from first');return}const at=parseLoc($('mat').value);if(!at){toast('Pick when to send it');return}
+  const m=curM||{id:'m'+uid(),folder:curF,status:'planned'};Object.assign(m,{account:acc,to:$('mto').value.trim(),subject:$('msub').value.trim(),body:$('mbody').value,at});if(at>Date.now())m.status='planned';
+  if(!curM)S.emails.push(m);save();$('msheet').classList.remove('on');renderFolder();toast('Email planned for '+new Date(at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))};
+$('mdel').onclick=()=>{const m=curM;if(!m)return;const i=S.emails.indexOf(m);S.emails.splice(i,1);save();$('msheet').classList.remove('on');renderFolder();toast('Planned email deleted',()=>{S.emails.splice(i,0,m);save();renderFolder()})};
+$('fmail').onclick=()=>openMail();
+$('fmails').addEventListener('click',e=>{const r=e.target.closest('[data-mail]');if(!r)return;const m=S.emails.find(x=>x.id===r.dataset.mail);if(!m)return;if(m.status==='sent')return dueMail(m,true);openMail(m)});
+function composeURL(m){const a=S.accounts.find(x=>x.id===m.account)||{},e=encodeURIComponent,to=e(m.to||''),su=e(m.subject||''),bo=e(m.body||'');
+  switch(a.provider){case'Gmail':return 'https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+su+'&body='+bo+(a.address?'&authuser='+e(a.address):'');
+    case'Outlook':return 'https://outlook.live.com/mail/0/deeplink/compose?to='+to+'&subject='+su+'&body='+bo;
+    case'Yahoo':return 'https://compose.mail.yahoo.com/?to='+to+'&subject='+su+'&body='+bo;
+    default:return 'mailto:'+(m.to||'')+'?subject='+su+'&body='+bo}}
+let dueM=null;
+function dueMail(m,view){dueM=m;const a=S.accounts.find(x=>x.id===m.account);$('mdt').textContent=m.subject||'(no subject)';
+  $('mdi').textContent='To '+(m.to||'?')+(a?' · from '+a.address+' ('+a.provider+')':'')+(m.folder&&fObj(m.folder)?' · '+fName(m.folder):'');
+  const u=composeURL(m);$('mdopen').href=u;$('mdopen').textContent=a&&a.provider!=='Other'&&a.provider!=='iCloud'?'Open in '+a.provider:'Open in mail app';
+  $('mdtxt').textContent=u.startsWith('mailto:')?'If nothing opens, your mail app link may be blocked here. Address: '+(m.to||''):'';
+  $('mdlater').hidden=$('mddone').hidden=!!view;$('mdue').classList.add('on');
+  if(!view){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}chime2()}}
+function chime2(){ac();if(ctx){const t=ctx.currentTime;tone(ctx.destination,988,t,.2,'sine',.25,6000);tone(ctx.destination,1319,t+.18,.3,'sine',.25,6000)}}
+$('mdopen').addEventListener('click',()=>{if(dueM&&dueM.status!=='sent'){dueM.status='opened';save()}});
+$('mddone').onclick=()=>{if(dueM){dueM.status='sent';dueM.sentAt=Date.now();save()}$('mdue').classList.remove('on');dueM=null;if($('v-folder').classList.contains('on'))renderFolder();toast('Marked as sent')};
+$('mdlater').onclick=()=>{if(dueM){dueM.at=Date.now()+60*60e3;dueM.status='planned';save()}$('mdue').classList.remove('on');dueM=null;toast('Reminder in 1 hour')};
+$('mdue').addEventListener('click',e=>{if(e.target.id==='mdue'){$('mdue').classList.remove('on');dueM=null}});
+function checkMail(){if(dueM||ringing)return;const t=Date.now();const m=S.emails.find(x=>x.status==='planned'&&x.at<=t);if(m){m.status='due';save();dueMail(m)}}
 
 /* ---------- alarms ---------- */
 const DORDER=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -679,7 +797,7 @@ function renderAlarms(){const list=[...S.alarms].sort((a,b)=>a.time.localeCompar
   $('alist').innerHTML=list.length?list.map(a=>{const rg=a.ring&&a.ring.kind!=='none'?'<span class="chip">'+esc(a.ring.kind==='file'?(a.ring.name||'My song'):(TONES.find(t=>t.k===a.ring.id)||{n:'Tone'}).n)+'</span>':'';const nt=S.notes.find(n=>n.id===a.noteId),na=a.on?nextAt(a):null;
     return '<article class="card a'+(a.on?'':' off')+'" data-id="'+esc(a.id)+'"><div><div class="tm">'+esc(fmtT(a.time))+'</div><div class="lb">'+esc(a.label||'Alarm')+'</div>'+
     '<div class="rp">'+esc(repText(a.days))+(na?' · '+esc(inTxt(na)):'')+(a.snoozeAt&&a.snoozeAt>Date.now()?' · snoozed':'')+'</div>'+
-    '<div class="meta" style="margin-top:6px">'+rg+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+
+    '<div class="meta" style="margin-top:6px">'+(a.folder&&fObj(a.folder)?'<span class="chip acc">'+esc(fName(a.folder))+'</span>':'')+rg+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+
     LAYERS.filter(l=>(a.mix||{})[l.k]>0).slice(0,3).map(l=>'<span class="chip">'+l.n+'</span>').join('')+'</div></div>'+
     '<label class="tg"><input type="checkbox" data-tg'+(a.on?' checked':'')+' aria-label="Alarm on"></label></article>'}).join('')
    :'<div class="card empty"><h2>No alarms</h2><p>Tap + to set one. Mix a background sound with your own voice note.</p></div>';
@@ -690,8 +808,9 @@ $('alist').addEventListener('click',e=>{const card=e.target.closest('[data-id]')
   if(e.target.closest('.tg'))return;openAlarm(a)});
 let curA=null,ed=null;
 const defAlarm=()=>({ring:{kind:'none'},time:'07:00',days:[],label:'',noteId:'',read:true,mix:{...PRESETS.Gentle},vvol:1,vdel:3,vrep:30,fade:10,vol:.8,snooze:9,vib:true,voice:null});
-function openAlarm(a,note){stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
-  if(!a){const d=new Date(Date.now()+60*60e3);ed.time=pad(d.getHours())+':'+pad(d.getMinutes());if(note){ed.noteId=note.id;ed.label=note.title||''}}
+let aBack='alarms';
+function openAlarm(a,note,folderId){aBack=($('v-folder').classList.contains('on')||$('v-note').classList.contains('on'))&&curF?'folder':'alarms';stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
+  if(!a){const d=new Date(Date.now()+60*60e3);ed.time=pad(d.getHours())+':'+pad(d.getMinutes());if(note){ed.noteId=note.id;ed.label=note.title||''}if(folderId){ed.folder=folderId;ed.label=fName(folderId)}}
   $('atitle').textContent=a?'Edit alarm':'New alarm';$('adel').style.visibility=a?'visible':'hidden';
   $('atime').value=ed.time;$('alabel').value=ed.label;$('aread').checked=ed.read;$('avib').checked=ed.vib;
   $('anote').innerHTML='<option value="">None</option>'+[...S.notes].sort((x,y)=>y.updated-x.updated).map(n=>'<option value="'+esc(n.id)+'"'+(n.id===ed.noteId?' selected':'')+'>'+esc((n.title||'Untitled').slice(0,50))+(n.audio?' (voice)':'')+'</option>').join('');
@@ -713,9 +832,10 @@ function readEd(){Object.assign(ed,{time:$('atime').value||'07:00',label:$('alab
 $('aprev').onclick=async()=>{if(bgOn){stopAll();$('aprev').textContent='Preview';return}readEd();const tmp={...ed};
   if(draft.blob){const id='tmp_preview';await aSet(id,draft.blob);tmp.voice=id}else tmp.voice=draft.audio;
   playAlarm(tmp,{preview:true});$('aprev').textContent='Stop preview'};
-$('acancel').onclick=$('aback').onclick=()=>{stopAll();show('alarms');renderAlarms()};
+const leaveAlarm=()=>{if(aBack==='folder'&&(curF===''||fObj(curF))){show('folder');renderFolder()}else{show('alarms');renderAlarms()}};
+$('acancel').onclick=$('aback').onclick=()=>{stopAll();leaveAlarm()};
 $('asave').onclick=async()=>{readEd();stopAll();ed.voice=await commitDraft(curA?.voice);
-  const a=curA||{id:uid()};Object.assign(a,ed,{on:true,snoozeAt:null,lastKey:a.lastKey||''});if(!curA)S.alarms.push(a);save();show('alarms');renderAlarms();toast('Alarm set for '+inTxt(nextAt(a)))};
+  const a=curA||{id:uid()};Object.assign(a,ed,{on:true,snoozeAt:null,lastKey:a.lastKey||''});if(!curA)S.alarms.push(a);save();renderAlarms();leaveAlarm();toast('Alarm set for '+inTxt(nextAt(a)))};
 $('adel').onclick=()=>{const a=curA;if(!a)return;stopAll();const i=S.alarms.indexOf(a);S.alarms.splice(i,1);save();show('alarms');renderAlarms();
   toast('Alarm deleted',()=>{S.alarms.splice(i,0,a);save();renderAlarms()});setTimeout(()=>{if(!S.alarms.includes(a)&&a.voice)aDel(a.voice)},6000)};
 
@@ -751,14 +871,14 @@ $('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm
 /* ---------- boot ---------- */
 (async()=>{document.title=APP_NAME;$('brand').innerHTML=esc(APP_NAME.replace(/\.$/,''))+(APP_NAME.endsWith('.')?'<span class="dot2">.</span>':'');
   idb=await openDB();const st=await kvGet('app2');
-  if(st&&st.notes){S=Object.assign(S,st);S.folders=S.folders||[]}
-  else{const t=Date.now();S.folders=[{id:'fwork',name:'Work',color:'#4f7cff',created:t},{id:'fpers',name:'Personal',color:'#12b76a',created:t}];S.notes=[
+  if(st&&st.notes){S=Object.assign(S,st);S.folders=S.folders||[];S.docs=S.docs||[];S.emails=S.emails||[];S.accounts=S.accounts||[];S.emails.forEach(m=>{if(m.status==='due')m.status='planned'})}
+  else{const t=Date.now();S.folders=[{id:'fwork',name:'Work',color:'#4f7cff',created:t},{id:'fpers',name:'Personal',color:'#12b76a',created:t},{id:'fclient',name:'Client A',color:'#f59f00',parent:'fwork',created:t}];S.notes=[
     {id:uid(),created:t,updated:t,title:'This week',body:'[x] Book dentist appointment\n[ ] Send invoice to client\n[ ] Renew gym membership\n#todo',pinned:true,color:'#4f7cff',audio:null,folder:'fwork'},
     {id:uid(),created:t-1,updated:t-60e3,title:'Morning routine',body:'Water, 10 min stretch, review today\'s top 3 tasks.\n#habits',pinned:false,color:'#12b76a',audio:null,folder:'fpers'},
     {id:uid(),created:t-2,updated:t-120e3,title:'App idea',body:'Floating home screen, quick alarm with my own song.',pinned:false,color:'',audio:null,folder:''}];
    S.alarms=[{id:uid(),...defAlarm(),time:'07:00',days:[1,2,3,4,5],label:'Wake up',noteId:S.notes[1].id,on:false,snoozeAt:null,lastKey:''}];save()}
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
+  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(checkMail,5000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
 }
 </script>
 </body>
