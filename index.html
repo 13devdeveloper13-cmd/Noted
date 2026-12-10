@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noted.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Noted.</title>
+<meta name="claude:search" content="Noted. is a focused productivity app with a light video-game feel (dark HUD, neon accents, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, serious, efficient; a tool you trust with your mornings
+   IDEA: a pocket notebook paired with a bedside clock radio and its mixing knobs
+   PICTURE: the list itself (notes, or large alarm times); the mixer's sliders in the editor
+   COLOUR and TYPE: near-white ground, graphite ink, one blue accent; Inter, tabular times
+   LAYOUT: header with search, single column list, two-tab bar with a floating add button, full-screen ringing view */
+:root{color-scheme:dark;--bg:#0d0f16;--card:#161a25;--ink:#f2f4ff;--soft:#8f97b3;--line:#262c3d;--acc:#b6ff3b;--accs:rgba(182,255,59,.12);
+--hot:#ff4d6d;--cy:#38d9ff;--gold:#ffc53d;--ok:#b6ff3b;--warn:#ff4d6d;--well:#0f121b;--on:#0d0f16;--hud:"Chakra Petch",Inter,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(56,217,255,.16),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 28px,var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+h1,.a .tm,.ov .now,.big-time,.hudn{font-family:var(--hud)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;min-height:40px}
+.top h1{font-size:32px;letter-spacing:0}.top h1 .dot2{color:var(--acc)}
+.top .sub{color:var(--soft);font-size:14px}
+.view{display:none}.view.on{display:block}
+.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--card);font-size:16px}
+.in:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--accs)}
+textarea.in{min-height:180px;resize:vertical;line-height:1.55}
+.search{position:relative;margin-bottom:10px}
+.search .in{padding-left:38px;background:var(--card)}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--soft)}
+.tags{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}
+.tags button{flex:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:500;background:var(--card);min-height:34px}
+.tags button[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:var(--on)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+.sec h2{font-size:13px;font-weight:600;color:var(--soft)}.sec span{color:var(--soft);font-size:13px}
+/* note cards */
+.n{padding:12px 14px 10px 16px;margin-bottom:8px;position:relative;overflow:hidden}
+.n::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,transparent);box-shadow:0 0 12px var(--c,transparent)}
+.n:active{transform:scale(.99)}
+.n h3{font-size:16px;font-weight:600;overflow-wrap:anywhere;padding-right:28px}
+.n .body{margin:3px 0 6px;color:var(--soft);font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.n .pin{position:absolute;right:10px;top:10px;color:var(--acc);width:18px;height:18px}
+.cl{list-style:none;margin:4px 0 6px;padding:0;font-size:14px}
+.cl li{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.cl input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:1px 0 0;flex:none;border:2px solid var(--soft);border-radius:6px;display:grid;place-items:center;cursor:pointer;transition:all .15s}
+.cl input:checked{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(182,255,59,.5)}
+.cl input:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.cl .x{text-decoration:line-through;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-weight:500;font-size:12px;background:var(--well);color:var(--soft);white-space:nowrap}
+.chip.acc{background:var(--accs);color:var(--acc)}
+.chip svg{width:12px;height:12px}
+.empty{padding:28px 20px;text-align:center}
+.empty h2{font-size:17px}.empty p{color:var(--soft);margin:6px 0 0;font-size:15px}
+/* alarm cards */
+.a{padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.a .tm{font-size:38px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.a .lb{font-size:14px;color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.a .rp{font-size:13px;color:var(--soft)}
+.a:not(.off) .tm{color:var(--acc);text-shadow:0 0 18px rgba(182,255,59,.35)}.a:not(.off){border-color:rgba(182,255,59,.28)}
+.a.off .tm,.a.off .lb{color:var(--soft)}
+.tg{position:relative;width:52px;height:32px;flex:none}
+.tg input{appearance:none;-webkit-appearance:none;margin:0;width:52px;height:32px;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.tg input:checked{background:var(--acc)}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg input:checked::after{transform:translateX(20px)}
+/* buttons */
+.btn{border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px;background:var(--card);min-height:46px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on);box-shadow:0 4px 0 #6fae14,0 0 18px rgba(182,255,59,.25)}
+.btn.pri:active{box-shadow:0 1px 0 #6fae14;transform:translateY(3px)}.btn.sec2{background:var(--accs);border-color:transparent;color:var(--acc)}
+.btn:active{transform:scale(.98)}
+.ib{border:0;background:none;border-radius:10px;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+.ib:hover{background:var(--well)}.ib svg{width:22px;height:22px}.ib[aria-pressed=true]{color:var(--acc)}
+.mini{border:0;background:none;color:var(--acc);border-radius:8px;padding:6px 8px;font-weight:600;font-size:14px;min-height:36px}
+.mini:hover{background:var(--well)}.mini.warn{color:var(--warn)}
+.fab{position:fixed;right:max(16px,calc(50vw - 284px));bottom:calc(env(safe-area-inset-bottom) + 80px);width:60px;height:60px;border-radius:18px;border:0;background:var(--acc);color:var(--on);box-shadow:0 5px 0 #6fae14,0 0 26px rgba(182,255,59,.4);display:grid;place-items:center;z-index:6}
+.fab svg{width:26px;height:26px}
+/* editor */
+.ed{padding:16px;display:grid;gap:16px}
+.edtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -6px 12px}
+.edtop .acts{display:flex;gap:2px}
+.l{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.ttl{border:0;background:none;font-size:22px;font-weight:700;padding:0;width:100%}
+.ttl:focus{outline:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.colors{display:flex;gap:8px}
+.colors button{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--c)}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rec .t{font-weight:600;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.big-time{font-size:48px;font-weight:700;color:var(--acc);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);width:100%}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{border:1px solid var(--line);border-radius:10px;min-height:42px;font-weight:600;background:var(--card);font-size:14px}
+.days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:500;font-size:14px;background:var(--card);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:var(--on)}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.panel h3{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.sl{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;font-weight:500}
+.sl output{text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+select.in{padding:9px 10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;min-height:36px}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.info{padding:14px 16px;margin-top:16px;font-size:14px;color:var(--soft)}
+.info h3{font-size:15px;color:var(--ink);margin-bottom:4px}
+.info ul{margin:6px 0 0;padding-left:18px}
+.banner{margin-bottom:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--accs);border-color:transparent}
+.banner p{margin:0;font-size:14px}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;padding:6px 12px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;gap:4px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;max-width:180px;border:0;border-radius:10px;padding:6px;font-weight:500;font-size:12px;background:none;color:var(--soft);min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button[aria-current=true]{color:var(--acc)}nav button[aria-current=true] svg{filter:drop-shadow(0 0 6px rgba(182,255,59,.6))}
+nav svg{width:22px;height:22px}
+/* ringing */
+.ov{position:fixed;inset:0;z-index:20;display:none;background:radial-gradient(60% 40% at 50% 22%,rgba(182,255,59,.18),transparent 70%),var(--bg);padding:calc(env(safe-area-inset-top) + 40px) 24px calc(env(safe-area-inset-bottom) + 28px);flex-direction:column;align-items:center;text-align:center}
+.ov.on{display:flex}
+.ov .now{font-size:clamp(68px,24vw,104px);font-weight:700;letter-spacing:0;color:var(--acc);text-shadow:0 0 30px rgba(182,255,59,.45);animation:beat 1.2s ease-in-out infinite;font-variant-numeric:tabular-nums;line-height:1}
+.ov .lbl{font-size:20px;font-weight:600;margin-top:12px;overflow-wrap:anywhere}
+.ov .nt{margin:14px 0 0;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;width:min(460px,100%);text-align:left;font-size:15px}
+.ov .wave{display:flex;gap:4px;height:28px;align-items:center;margin-top:18px}
+.ov .wave i{width:4px;border-radius:2px;background:var(--cy);animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{height:6px}50%{height:26px}}
+.ov .btns{margin-top:auto;display:grid;gap:10px;width:min(420px,100%)}
+.ov .btns .btn{min-height:56px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;font-weight:500;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;display:flex;gap:10px;align-items:center;min-height:44px}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;min-height:32px;padding:0 8px}
+@keyframes beat{50%{transform:scale(1.04)}}
+/* momentum HUD */
+.mo{padding:12px 14px;margin-bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.mo .rg{width:52px;height:52px;position:relative}.mo .rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mo .rg b{position:absolute;inset:0;display:grid;place-items:center;font:700 17px var(--hud)}
+.mo .k{font-size:12px;color:var(--soft);text-transform:none}.mo .v{font:700 17px var(--hud)}
+.mo .st{text-align:right}.mo .st .v{color:var(--gold)}
+.mo.win{border-color:rgba(182,255,59,.5);box-shadow:0 0 24px rgba(182,255,59,.15)}
+.spark{position:fixed;width:6px;height:6px;border-radius:2px;pointer-events:none;z-index:40;animation:sp .6s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) rotate(160deg);opacity:0}}
+.plus{position:fixed;font:700 16px var(--hud);color:var(--acc);pointer-events:none;z-index:40;animation:up .8s ease-out forwards;text-shadow:0 0 10px rgba(182,255,59,.6)}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NOTES LIST -->
+<section class="view on" id="v-notes">
+  <div class="top"><div><h1 id="brand">Noted<span class="dot2">.</span></h1><div class="sub" id="today"></div></div></div>
+  <div class="card mo" id="mo">
+    <div class="rg" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="moarc" cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" style="transition:stroke-dashoffset .5s"/></svg><b id="mon">0</b></div>
+    <div><div class="k">Today's momentum</div><div class="v" id="mot">0 of 5 tasks done</div></div>
+    <div class="st"><div class="k">Streak</div><div class="v" id="mos">0 days</div></div>
+  </div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search notes" aria-label="Search notes"></div>
+  <div class="tags" id="tags"></div>
+  <div id="nlist"></div>
+</section>
+
+<!-- NOTE EDITOR -->
+<section class="view" id="v-note">
+  <div class="edtop">
+    <button class="ib" id="nback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="acts">
+      <button class="ib" id="npin" aria-label="Pin note" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 15v6"/></svg></button>
+      <button class="ib" id="ncopy" aria-label="Copy text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button class="ib" id="ndel" aria-label="Delete note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    </div>
+  </div>
+  <div class="card ed">
+    <input class="ttl" id="nt" maxlength="120" placeholder="Title" aria-label="Title">
+    <textarea class="in" id="nb" placeholder="Write anything. Use #tags to organise, and [ ] to start a checklist item." aria-label="Note"></textarea>
+    <div class="toolbar">
+      <button type="button" class="mini" id="ncheck">Add checklist item</button>
+      <button type="button" class="mini" id="nstamp">Insert date</button>
+      <span class="hint" style="margin:0 0 0 auto" id="nwc">0 words</span>
+    </div>
+    <div><span class="l">Label colour</span><div class="colors" id="ncolors"></div></div>
+    <div><span class="l">Voice note</span><div class="rec" id="nrec"></div><p class="hint" id="nrechint"></p></div>
+    <div class="row2"><button type="button" class="btn sec2" id="nalarm">Set alarm for this note</button><button type="button" class="btn pri" id="nsave">Save</button></div>
+    <p class="hint" id="nmeta" style="margin:0"></p>
+  </div>
+</section>
+
+<!-- ALARMS LIST -->
+<section class="view" id="v-alarms">
+  <div class="top"><div><h1>Alarms</h1><div class="sub" id="nextsub"></div></div></div>
+  <div class="card banner" id="armb"><p>Turn on sound so alarms can ring.</p><button class="mini" id="arm">Turn on</button></div>
+  <div id="alist"></div>
+  <div class="card info">
+    <h3>Good to know</h3>
+    <ul>
+      <li>This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
+      <li>Notes, alarms and recordings stay on this device, in this browser.</li>
+      <li>If recording is blocked here, Record opens your phone's recorder or file picker instead.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ALARM EDITOR -->
+<section class="view" id="v-alarm">
+  <div class="edtop">
+    <button class="ib" id="aback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <strong id="atitle">New alarm</strong>
+    <button class="ib" id="adel" aria-label="Delete alarm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+  </div>
+  <div class="card ed">
+    <input class="big-time" type="time" id="atime" aria-label="Alarm time" value="07:00">
+    <div><span class="l">Repeat</span><div class="days" id="adays"></div><p class="hint" id="arep"></p></div>
+    <div><label class="l" for="alabel">Label</label><input class="in" id="alabel" maxlength="60" placeholder="Wake up, Gym, Take medication…"></div>
+    <div><label class="l" for="anote">Show a note when it rings</label><select class="in" id="anote"></select>
+      <label class="sw"><input type="checkbox" id="aread"> Read the note aloud if there is no voice note</label></div>
+
+    <div class="panel">
+      <h3>Background sound <button type="button" class="mini" id="aprev">Preview</button></h3>
+      <div class="seg" id="apre" style="margin:6px 0"></div>
+      <div id="alayers"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Voice note</h3>
+      <div class="rec" id="arec"></div><p class="hint" id="arechint" style="margin:0"></p>
+      <div class="sl"><span>Volume</span><input type="range" id="vvol" min="0" max="100" value="100"><output id="vvolo">100%</output></div>
+      <div class="sl"><span>Starts after</span><input type="range" id="vdel" min="0" max="30" value="3"><output id="vdelo">3 s</output></div>
+      <div class="sl"><span>Repeat every</span><input type="range" id="vrep" min="0" max="120" step="10" value="30"><output id="vrepo">30 s</output></div>
+    </div>
+
+    <div class="panel">
+      <h3>Ringing</h3>
+      <div class="sl"><span>Fade in</span><input type="range" id="afade" min="0" max="60" step="5" value="10"><output id="afadeo">10 s</output></div>
+      <div class="sl"><span>Volume</span><input type="range" id="amvol" min="10" max="100" value="80"><output id="amvolo">80%</output></div>
+      <div class="sl"><span>Snooze</span><input type="range" id="asnz" min="1" max="30" value="9"><output id="asnzo">9 min</output></div>
+      <label class="sw"><input type="checkbox" id="avib" checked> Vibrate (Android)</label>
+    </div>
+    <div class="row2"><button type="button" class="btn" id="acancel">Cancel</button><button type="button" class="btn pri" id="asave">Save alarm</button></div>
+  </div>
+</section>
+</div>
+
+<button class="fab" id="fab" aria-label="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav>
+  <button id="t-notes" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notes</button>
+  <button id="t-alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>Alarms</button>
+</nav>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="olbl">
+  <div class="now" id="onow"></div>
+  <div class="lbl" id="olbl"></div>
+  <div class="wave" aria-hidden="true"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
+  <div class="nt" id="onote"></div>
+  <div class="btns">
+    <button class="btn sec2" id="osnz">Snooze</button>
+    <button class="btn pri" id="ostop">Stop</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Undo</button></div>
+
+<script>
+{
+const APP_NAME='Noted.';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=(h,m)=>new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const fmtT=t=>{const[h,m]=t.split(':').map(Number);return hm(h,m)};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';
+  return new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})};
+
+/* ---------- storage ---------- */
+let idb=null;const mem={};
+const openDB=()=>new Promise(res=>{try{const r=indexedDB.open('smartnote',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('audio')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(store,mode,fn)=>new Promise(res=>{if(!idb)return res(undefined);try{const t=idb.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(undefined)}catch(e){res(undefined)}});
+const kvGet=async k=>{if(idb)return tx('kv','readonly',s=>s.get(k));try{const v=localStorage.getItem('sn_'+k);return v?JSON.parse(v):undefined}catch(e){return mem[k]}};
+const kvSet=async(k,v)=>{if(idb)return tx('kv','readwrite',s=>s.put(v,k));try{localStorage.setItem('sn_'+k,JSON.stringify(v))}catch(e){mem[k]=v}};
+const aGet=id=>idb?tx('audio','readonly',s=>s.get(id)):Promise.resolve(mem['a_'+id]);
+const aSet=(id,b)=>idb?tx('audio','readwrite',s=>s.put(b,id)):(mem['a_'+id]=b,Promise.resolve());
+const aDel=id=>idb?tx('audio','readwrite',s=>s.delete(id)):(delete mem['a_'+id],Promise.resolve());
+let S={notes:[],alarms:[],log:{},goal:5};
+const save=()=>kvSet('app2',S);
+
+/* ---------- audio engine ---------- */
+const LAYERS=[{k:'chime',n:'Classic chime'},{k:'rain',n:'Rain'},{k:'lofi',n:'Lo-fi beat'},{k:'cine',n:'Cinematic'},{k:'amb',n:'Ambient pad'},{k:'birds',n:'Morning birds'}];
+const PRESETS={Gentle:{amb:.6,birds:.5,rain:.2},Focus:{lofi:.7,rain:.35},Energetic:{cine:.8,chime:.3},Classic:{chime:.9},Rain:{rain:.8,amb:.2}};
+let ctx=null,out=null,noiseBuf=null,schedT=null,nextBeat=0,beat=0;const L={};
+function ac(){
+  if(ctx){if(ctx.state==='suspended')ctx.resume();return ctx}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  ctx=new C();out=ctx.createGain();out.connect(ctx.destination);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  L.bg=ctx.createGain();L.bg.gain.value=0;L.bg.connect(out);
+  for(const l of LAYERS){L[l.k]=ctx.createGain();L[l.k].gain.value=0;L[l.k].connect(L.bg)}
+  L.voice=ctx.createGain();L.voice.connect(out);
+  [[2600,.5],[500,.35]].forEach(([f,g])=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;const lp=ctx.createBiquadFilter();lp.frequency.value=f;const gg=ctx.createGain();gg.gain.value=g;s.connect(lp).connect(gg).connect(L.rain);s.start()});
+  [130.8,196,261.6,329.6].forEach((f,i)=>{const o=ctx.createOscillator();o.frequency.value=f;o.detune.value=i%2?7:-7;const g=ctx.createGain();g.gain.value=.08;const lfo=ctx.createOscillator();lfo.frequency.value=.05+i*.03;const lg=ctx.createGain();lg.gain.value=.06;lfo.connect(lg).connect(g.gain);o.connect(g).connect(L.amb);o.start();lfo.start()});
+  [55,82.4].forEach(f=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const lp=ctx.createBiquadFilter();lp.frequency.value=260;const g=ctx.createGain();g.gain.value=.12;o.connect(lp).connect(g).connect(L.cine);o.start()});
+  return ctx}
+const env=(dest,t,a,d,peak)=>{const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(dest);return g};
+const tone=(dest,f,t,dur,type='triangle',peak=.12,cut=1200)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;const lp=ctx.createBiquadFilter();lp.frequency.value=cut;o.connect(lp).connect(env(dest,t,.02,dur,peak));o.start(t);o.stop(t+dur+.1)};
+const noiseHit=(dest,t,dur,f,type,peak)=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;s.connect(fl).connect(env(dest,t,.002,dur,peak));s.start(t,Math.random());s.stop(t+dur+.05)};
+const kick=(dest,t,f0,peak)=>{const o=ctx.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);o.connect(env(dest,t,.003,.35,peak));o.start(t);o.stop(t+.4)};
+const chirp=(dest,t)=>{const o=ctx.createOscillator();o.type='sine';const f=2600+Math.random()*1600;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.4,t+.07);o.connect(env(dest,t,.005,.08,.08));o.start(t);o.stop(t+.15)};
+const CH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
+function step(t){const b=beat%32,on=k=>L[k].gain.value>.001;
+  if(on('chime')&&b%4===0){tone(L.chime,880,t,.18,'sine',.3,6000);tone(L.chime,1175,t+.2,.25,'sine',.3,6000)}
+  if(on('lofi')){if(b%8===0)CH[(b/8)|0].forEach((f,i)=>tone(L.lofi,f,t+i*.012,2.6,'triangle',.05,900));
+    if(b%4===0)kick(L.lofi,t,120,.5);if(b%4===2)noiseHit(L.lofi,t,.05,7000,'highpass',.08);if(b%8===4)noiseHit(L.lofi,t,.15,1800,'bandpass',.18);
+    if(Math.random()<.3)noiseHit(L.lofi,t+Math.random()*.3,.01,3000,'highpass',.05)}
+  if(on('cine')){if([0,3,6,8,11,14].includes(b%16))kick(L.cine,t,b%8===0?90:70,.7);if(b%16===0)[110,164.8,220].forEach(f=>tone(L.cine,f,t,1.6,'sawtooth',.04,700))}
+  if(on('rain')&&Math.random()<.5)noiseHit(L.rain,t+Math.random()*.3,.02,4000+Math.random()*3000,'bandpass',.07);
+  if(on('birds')&&Math.random()<.22){const n=2+Math.floor(Math.random()*4);for(let i=0;i<n;i++)chirp(L.birds,t+i*.11)}}
+function sched(){const spb=60/82/2;while(nextBeat<ctx.currentTime+.15){step(nextBeat);nextBeat+=spb;beat++}}
+function startBg(mix,vol,fade){ac();if(!ctx)return;const t=ctx.currentTime;
+  for(const l of LAYERS){const g=L[l.k].gain;g.cancelScheduledValues(t);g.setValueAtTime(mix[l.k]||0,t)}
+  const g=L.bg.gain;g.cancelScheduledValues(t);g.setValueAtTime(.0001,t);g.linearRampToValueAtTime(vol,t+Math.max(.3,fade));
+  if(!schedT){nextBeat=ctx.currentTime+.05;schedT=setInterval(sched,40)}}
+function setLayer(k,v){if(ctx)L[k].gain.setTargetAtTime(v,ctx.currentTime,.05)}
+let vSrc=null,vEl=null,vTimer=null,bgOn=false;
+function stopVoice(){clearTimeout(vTimer);try{vSrc&&vSrc.stop()}catch(e){}vSrc=null;if(vEl){vEl.pause();vEl=null}try{speechSynthesis.cancel()}catch(e){}if(tts)try{tts.stop()}catch(e){}}
+function stopAll(){stopVoice();bgOn=false;if(ctx){const t=ctx.currentTime;L.bg.gain.cancelScheduledValues(t);L.bg.gain.setValueAtTime(L.bg.gain.value,t);L.bg.gain.linearRampToValueAtTime(0,t+.3)}if(schedT){setTimeout(()=>{if(!bgOn&&schedT){clearInterval(schedT);schedT=null}},400)}}
+async function playBlob(blob,vol,onEnd){ac();
+  try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());L.voice.gain.value=vol;const s=ctx.createBufferSource();s.buffer=buf;s.connect(L.voice);s.onended=()=>{if(vSrc===s)onEnd&&onEnd()};s.start();vSrc=s;return true}
+  catch(e){try{vEl=new Audio(URL.createObjectURL(blob));vEl.volume=Math.min(1,vol);vEl.onended=()=>onEnd&&onEnd();await vEl.play();return true}catch(e2){return false}}}
+let tts=null;try{window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{})}catch(e){}
+async function speak(text,vol,onEnd){if(!text)return;
+  if(tts){try{await tts.speak(text.slice(0,2000));onEnd&&onEnd();return}catch(e){}}
+  try{const u=new SpeechSynthesisUtterance(text);u.volume=Math.min(1,vol);u.onend=()=>onEnd&&onEnd();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* play an alarm config: background with fade, then voice after delay, repeating */
+async function playAlarm(a,{preview=false}={}){ac();if(!ctx)return;stopVoice();bgOn=true;out.gain.value=a.vol;startBg(a.mix,1,preview?.5:a.fade);
+  const note=S.notes.find(n=>n.id===a.noteId);
+  const blob=a.voice?await aGet(a.voice):(note&&note.audio?await aGet(note.audio):null);
+  const text=!blob&&a.read&&note?((note.title?note.title+'. ':'')+note.body.replace(/\[( |x|X)\]/g,'')):'';
+  if(!blob&&!text)return;
+  const once=()=>{if(!bgOn)return;const again=()=>{if(bgOn&&a.vrep>0&&!preview)vTimer=setTimeout(once,a.vrep*1000)};
+    blob?playBlob(blob,a.vvol,again):speak(text,a.vvol,again)};
+  vTimer=setTimeout(once,(preview?Math.min(a.vdel,2):a.vdel)*1000)}
+
+/* ---------- recorder shared by both editors ---------- */
+let draft={blob:null,audio:null,box:null,hint:null},rec=null,recTimer=null;
+const afile=document.createElement('input');afile.type='file';afile.accept='audio/*';afile.setAttribute('capture','');afile.hidden=true;document.body.appendChild(afile);
+function recUI(state){const box=$(draft.box);if(!box)return;
+  if(state==='rec')box.innerHTML='<span class="dot"></span><span class="t" id="rt">0:00</span><button type="button" class="btn" data-r="stop">Stop</button>';
+  else if(draft.blob||draft.audio)box.innerHTML='<span class="chip acc">Voice note attached</span><button type="button" class="mini" data-r="play">Play</button><button type="button" class="mini" data-r="rec">Re-record</button><button type="button" class="mini warn" data-r="del">Remove</button>';
+  else box.innerHTML='<button type="button" class="btn sec2" data-r="rec">Record</button><button type="button" class="mini" data-r="pick">Attach audio file</button>'}
+function bindRec(boxId){$(boxId).addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;
+  if(r==='rec')startRec();else if(r==='stop')rec&&rec.stop();else if(r==='pick')afile.click();
+  else if(r==='del'){draft.blob=null;draft.audio=null;recUI()}
+  else if(r==='play'){stopVoice();const bl=draft.blob||await aGet(draft.audio);if(bl)playBlob(bl,1)}})}
+bindRec('nrec');bindRec('arec');
+async function startRec(){ac();let stream;
+  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw 0;stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){$(draft.hint).textContent='Recording is blocked on this page, so your phone recorder or file picker opens instead.';afile.click();return}
+  const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+  rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);draft.blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});rec=null;recUI()};
+  const t0=Date.now();rec.start();recUI('rec');recTimer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const el=$('rt');if(el)el.textContent=Math.floor(s/60)+':'+pad(s%60);if(s>=300&&rec)rec.stop()},250)}
+afile.addEventListener('change',()=>{const f=afile.files[0];if(f){draft.blob=f;recUI();$(draft.hint).textContent=''}afile.value=''});
+async function commitDraft(old){if(draft.blob){const id='a'+uid();await aSet(id,draft.blob);if(old)aDel(old);return id}if(!draft.audio&&old){aDel(old);return null}return old||null}
+
+/* ---------- toast with undo ---------- */
+let undoFn=null;
+function toast(t,undo){$('toastt').textContent=t;undoFn=undo||null;$('toastb').hidden=!undo;const e=$('toast');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');undoFn=null},undo?5000:2200)}
+$('toastb').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove('on')};
+
+/* ---------- momentum + feedback ---------- */
+function streak(){let n=0;const d=new Date();if(!(S.log[dayKey(d)]>0))d.setDate(d.getDate()-1);while(S.log[dayKey(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+function renderMo(){const k=dayKey(new Date()),n=S.log[k]||0,g=S.goal||5,f=Math.min(1,n/g);
+  $('mon').textContent=n;$('moarc').style.strokeDashoffset=138.2*(1-f);$('mot').textContent=n>=g?'Daily goal reached, '+n+' done':n+' of '+g+' tasks done';
+  const st=streak();$('mos').textContent=st+(st===1?' day':' days');$('mo').classList.toggle('win',n>=g)}
+function burst(el){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,cols=['#b6ff3b','#38d9ff','#ffc53d','#ff4d6d'];
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<10;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/10,d=22+Math.random()*16;
+    s.style.cssText='left:'+(x-3)+'px;top:'+(y-3)+'px;background:'+cols[i%4]+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),700)}
+  const p=document.createElement('div');p.className='plus';p.textContent='+1';p.style.left=(x+10)+'px';p.style.top=(y-18)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),900);
+  try{ac();if(ctx){const t=ctx.currentTime;tone(ctx.destination,660,t,.08,'square',.05,3000);tone(ctx.destination,990,t+.07,.12,'square',.05,3000)}}catch(e){}}
+function logTick(on,el){const k=dayKey(new Date()),g=S.goal||5,before=S.log[k]||0;S.log[k]=Math.max(0,before+(on?1:-1));if(!S.log[k])delete S.log[k];
+  if(on){burst(el);if(before+1===g)setTimeout(()=>toast('Daily goal reached. Great focus today.'),350)}renderMo()}
+
+/* ---------- notes ---------- */
+const COLORS=[['','none'],['#38d9ff','cyan'],['#b6ff3b','lime'],['#ffc53d','gold'],['#ff4d6d','red'],['#a78bfa','violet']];
+const tagsOf=t=>[...new Set((t.match(/#[\p{L}\p{N}_-]+/gu)||[]).map(x=>x.toLowerCase()))];
+let tagF='',query='';
+function noteHTML(n){const lines=n.body.split('\n'),items=[],rest=[];
+  lines.forEach((ln,i)=>{const m=/^\s*\[( |x|X)\]\s?(.*)$/.exec(ln);if(m)items.push({i,done:m[1]!==' ',t:m[2]});else if(ln.trim())rest.push(ln)});
+  const done=items.filter(x=>x.done).length;
+  const chips=[];if(items.length)chips.push('<span class="chip'+(done===items.length?' acc':'')+'">'+done+'/'+items.length+' done</span>');
+  if(n.audio)chips.push('<span class="chip acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</span>');
+  if(S.alarms.some(a=>a.noteId===n.id&&a.on))chips.push('<span class="chip acc">Alarm</span>');
+  tagsOf(n.body).forEach(t=>chips.push('<span class="chip">'+esc(t)+'</span>'));
+  return '<article class="card n" data-id="'+esc(n.id)+'" style="--c:'+esc(n.color||'transparent')+'">'+(n.pinned?'<svg class="pin" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M11 15h2v6h-2z"/></svg>':'')+
+   '<h3>'+esc(n.title||'Untitled')+'</h3>'+(rest.length?'<div class="body">'+esc(rest.join('\n'))+'</div>':'')+
+   (items.length?'<ul class="cl">'+items.slice(0,6).map(x=>'<li><input type="checkbox" data-line="'+x.i+'"'+(x.done?' checked':'')+' aria-label="Toggle item"><span class="'+(x.done?'x':'')+'">'+esc(x.t)+'</span></li>').join('')+(items.length>6?'<li class="hint">+'+(items.length-6)+' more</li>':'')+'</ul>':'')+
+   '<div class="meta">'+chips.join('')+'<span style="margin-left:auto">'+esc(ago(n.updated))+'</span></div></article>'}
+function renderNotes(){const q=query.trim().toLowerCase();
+  const all=[...new Set(S.notes.flatMap(n=>tagsOf(n.body)))].sort();
+  if(tagF&&!all.includes(tagF))tagF='';
+  $('tags').innerHTML=all.length?['<button data-t="" aria-pressed="'+(!tagF)+'">All</button>',...all.map(t=>'<button data-t="'+esc(t)+'" aria-pressed="'+(t===tagF)+'">'+esc(t)+'</button>')].join(''):'';
+  const list=S.notes.filter(n=>(!tagF||tagsOf(n.body).includes(tagF))&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  const pin=list.filter(n=>n.pinned),rest=list.filter(n=>!n.pinned);let h='';
+  if(!S.notes.length)h='<div class="card empty"><h2>No notes yet</h2><p>Tap + to write your first note. Add #tags, checklists and voice notes.</p></div>';
+  else if(!list.length)h='<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>';
+  if(pin.length)h+='<div class="sec"><h2>Pinned</h2></div>'+pin.map(noteHTML).join('');
+  if(rest.length)h+=(pin.length?'<div class="sec"><h2>Notes</h2><span>'+rest.length+'</span></div>':'')+rest.map(noteHTML).join('');
+  $('nlist').innerHTML=h;renderMo()}
+$('q').addEventListener('input',e=>{query=e.target.value;renderNotes()});
+$('tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tagF=b.dataset.t;renderNotes()}});
+$('nlist').addEventListener('click',e=>{const c=e.target.closest('[data-line]'),card=e.target.closest('[data-id]');if(!card)return;const n=S.notes.find(x=>x.id===card.dataset.id);if(!n)return;
+  if(c){const ls=n.body.split('\n'),i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x|X)\]/,c.checked?'[x]':'[ ]');n.body=ls.join('\n');n.updated=Date.now();logTick(c.checked,c);save();renderNotes();return}
+  openNote(n)});
+let curNote=null,nPinned=false,nColor='';
+function wc(){const w=$('nb').value.trim().split(/\s+/).filter(Boolean).length;$('nwc').textContent=w+' word'+(w===1?'':'s')}
+function colorsUI(){$('ncolors').innerHTML=COLORS.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" aria-pressed="'+(c===nColor)+'" style="--c:'+(c||'var(--card)')+'"></button>').join('')}
+$('ncolors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){nColor=b.dataset.c;colorsUI()}});
+function openNote(n){curNote=n||null;$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
+  $('npin').setAttribute('aria-pressed',nPinned);$('ndel').hidden=!n;colorsUI();wc();
+  draft={blob:null,audio:n?.audio||null,box:'nrec',hint:'nrechint'};$('nrechint').textContent='';recUI();
+  $('nmeta').textContent=n?'Created '+new Date(n.created).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+' · edited '+ago(n.updated):'';
+  show('note');if(!n)setTimeout(()=>$('nt').focus(),50)}
+$('nb').addEventListener('input',wc);
+$('npin').onclick=()=>{nPinned=!nPinned;$('npin').setAttribute('aria-pressed',nPinned)};
+function insert(txt){const ta=$('nb'),s=ta.selectionStart??ta.value.length;const pre=ta.value.slice(0,s),need=pre&&!pre.endsWith('\n')?'\n':'';ta.value=pre+need+txt+ta.value.slice(s);const p=(pre+need+txt).length;ta.focus();ta.setSelectionRange(p,p);wc()}
+$('ncheck').onclick=()=>insert('[ ] ');
+$('nstamp').onclick=()=>insert(new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+' ');
+$('ncopy').onclick=()=>{const t=($('nt').value+'\n\n'+$('nb').value).trim();try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy is not allowed here'))}catch(e){toast('Copy is not allowed here')}};
+async function saveNote(){const title=$('nt').value.trim(),body=$('nb').value;
+  if(!title&&!body.trim()&&!draft.blob&&!draft.audio)return curNote||null;
+  const n=curNote||{id:uid(),created:Date.now()};n.audio=await commitDraft(curNote?.audio);draft.blob=null;draft.audio=n.audio;
+  Object.assign(n,{title,body,pinned:nPinned,color:nColor,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
+$('nsave').onclick=async()=>{stopVoice();await saveNote();show('notes');renderNotes()};
+$('nback').onclick=$('nsave').onclick;
+$('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();show('notes');renderNotes();
+  toast('Note deleted',()=>{S.notes.splice(i,0,n);save();renderNotes()});setTimeout(()=>{if(!S.notes.includes(n)&&n.audio)aDel(n.audio)},6000)};
+$('nalarm').onclick=async()=>{const n=await saveNote();if(!n){toast('Write something first');return}openAlarm(null,n)};
+
+/* ---------- alarms ---------- */
+const DORDER=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const repText=d=>!d.length?'Once':d.length===7?'Every day':(d.length===5&&!d.includes(0)&&!d.includes(6))?'Weekdays':(d.length===2&&d.includes(0)&&d.includes(6))?'Weekends':DORDER.filter(x=>d.includes(x)).map(x=>DN[x]).join(', ');
+function nextAt(a,from=Date.now()){const[h,m]=a.time.split(':').map(Number);if(a.snoozeAt&&a.snoozeAt>from)return a.snoozeAt;
+  for(let i=0;i<8;i++){const d=new Date(from);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);if(d.getTime()<=from)continue;if(!a.days.length||a.days.includes(d.getDay()))return d.getTime()}return null}
+const inTxt=t=>{if(!t)return '';const mins=Math.round((t-Date.now())/60000);if(mins<1)return 'in less than a minute';const h=Math.floor(mins/60),m=mins%60;return ('in '+(h?h+' h ':'')+(m?m+' min':'')).trim()};
+function renderAlarms(){const list=[...S.alarms].sort((a,b)=>a.time.localeCompare(b.time));
+  $('alist').innerHTML=list.length?list.map(a=>{const nt=S.notes.find(n=>n.id===a.noteId),na=a.on?nextAt(a):null;
+    return '<article class="card a'+(a.on?'':' off')+'" data-id="'+esc(a.id)+'"><div><div class="tm">'+esc(fmtT(a.time))+'</div><div class="lb">'+esc(a.label||'Alarm')+'</div>'+
+    '<div class="rp">'+esc(repText(a.days))+(na?' · '+esc(inTxt(na)):'')+(a.snoozeAt&&a.snoozeAt>Date.now()?' · snoozed':'')+'</div>'+
+    '<div class="meta" style="margin-top:6px">'+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+
+    LAYERS.filter(l=>a.mix[l.k]>0).slice(0,3).map(l=>'<span class="chip">'+l.n+'</span>').join('')+'</div></div>'+
+    '<label class="tg"><input type="checkbox" data-tg'+(a.on?' checked':'')+' aria-label="Alarm on"></label></article>'}).join('')
+   :'<div class="card empty"><h2>No alarms</h2><p>Tap + to set one. Mix a background sound with your own voice note.</p></div>';
+  const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];
+  $('nextsub').textContent=nx?'Next alarm '+inTxt(nx):'No alarms on'}
+$('alist').addEventListener('click',e=>{const card=e.target.closest('[data-id]');if(!card)return;const a=S.alarms.find(x=>x.id===card.dataset.id);if(!a)return;
+  if(e.target.matches('[data-tg]')){a.on=e.target.checked;a.snoozeAt=null;save();renderAlarms();if(a.on)toast('Alarm set for '+inTxt(nextAt(a)));return}
+  if(e.target.closest('.tg'))return;openAlarm(a)});
+let curA=null,ed=null;
+const defAlarm=()=>({time:'07:00',days:[],label:'',noteId:'',read:true,mix:{...PRESETS.Gentle},vvol:1,vdel:3,vrep:30,fade:10,vol:.8,snooze:9,vib:true,voice:null});
+function openAlarm(a,note){stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
+  if(!a){const d=new Date(Date.now()+60*60e3);ed.time=pad(d.getHours())+':'+pad(d.getMinutes());if(note){ed.noteId=note.id;ed.label=note.title||''}}
+  $('atitle').textContent=a?'Edit alarm':'New alarm';$('adel').style.visibility=a?'visible':'hidden';
+  $('atime').value=ed.time;$('alabel').value=ed.label;$('aread').checked=ed.read;$('avib').checked=ed.vib;
+  $('anote').innerHTML='<option value="">None</option>'+[...S.notes].sort((x,y)=>y.updated-x.updated).map(n=>'<option value="'+esc(n.id)+'"'+(n.id===ed.noteId?' selected':'')+'>'+esc((n.title||'Untitled').slice(0,50))+(n.audio?' (voice)':'')+'</option>').join('');
+  daysUI();layersUI();presetUI();
+  [['vvol',ed.vvol*100],['vdel',ed.vdel],['vrep',ed.vrep],['afade',ed.fade],['amvol',ed.vol*100],['asnz',ed.snooze]].forEach(([k,v])=>{$(k).value=v;outp(k)});
+  draft={blob:null,audio:ed.voice,box:'arec',hint:'arechint'};$('arechint').textContent='';recUI();$('aprev').textContent='Preview';show('alarm')}
+function daysUI(){$('adays').innerHTML=DORDER.map(d=>'<button type="button" data-d="'+d+'" aria-pressed="'+ed.days.includes(d)+'" aria-label="'+DN[d]+'">'+DN[d][0]+'</button>').join('');$('arep').textContent=repText(ed.days)}
+$('adays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;ed.days=ed.days.includes(d)?ed.days.filter(x=>x!==d):[...ed.days,d];daysUI()});
+function layersUI(){$('alayers').innerHTML=LAYERS.map(l=>{const v=Math.round((ed.mix[l.k]||0)*100);return '<div class="sl"><span>'+l.n+'</span><input type="range" min="0" max="100" value="'+v+'" data-k="'+l.k+'" aria-label="'+l.n+' level"><output>'+v+'%</output></div>'}).join('')}
+function presetUI(){const cur=JSON.stringify(LAYERS.map(l=>+(ed.mix[l.k]||0).toFixed(2)));
+  $('apre').innerHTML=Object.keys(PRESETS).map(p=>'<button type="button" data-p="'+p+'" aria-pressed="'+(JSON.stringify(LAYERS.map(l=>PRESETS[p][l.k]||0))===cur)+'">'+p+'</button>').join('')+'<button type="button" data-p="" aria-pressed="false">Silent</button>'}
+$('apre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;ed.mix=b.dataset.p?{...PRESETS[b.dataset.p]}:{};layersUI();presetUI();if(bgOn)LAYERS.forEach(l=>setLayer(l.k,ed.mix[l.k]||0))});
+$('alayers').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;ed.mix[i.dataset.k]=i.value/100;i.nextElementSibling.textContent=i.value+'%';presetUI();if(bgOn)setLayer(i.dataset.k,i.value/100)});
+const OUT={vvol:v=>v+'%',vdel:v=>v+' s',vrep:v=>+v?v+' s':'Off',afade:v=>+v?v+' s':'Off',amvol:v=>v+'%',asnz:v=>v+' min'};
+function outp(k){$(k+'o').textContent=OUT[k]($(k).value)}
+Object.keys(OUT).forEach(k=>$(k).addEventListener('input',()=>{outp(k);if(k==='amvol'&&out&&bgOn)out.gain.value=$(k).value/100;if(k==='vvol'&&L.voice)L.voice.gain.value=$(k).value/100}));
+function readEd(){Object.assign(ed,{time:$('atime').value||'07:00',label:$('alabel').value.trim(),noteId:$('anote').value,read:$('aread').checked,vib:$('avib').checked,
+  vvol:$('vvol').value/100,vdel:+$('vdel').value,vrep:+$('vrep').value,fade:+$('afade').value,vol:$('amvol').value/100,snooze:+$('asnz').value})}
+$('aprev').onclick=async()=>{if(bgOn){stopAll();$('aprev').textContent='Preview';return}readEd();const tmp={...ed};
+  if(draft.blob){const id='tmp_preview';await aSet(id,draft.blob);tmp.voice=id}else tmp.voice=draft.audio;
+  playAlarm(tmp,{preview:true});$('aprev').textContent='Stop preview'};
+$('acancel').onclick=$('aback').onclick=()=>{stopAll();show('alarms');renderAlarms()};
+$('asave').onclick=async()=>{readEd();stopAll();ed.voice=await commitDraft(curA?.voice);
+  const a=curA||{id:uid()};Object.assign(a,ed,{on:true,snoozeAt:null,lastKey:a.lastKey||''});if(!curA)S.alarms.push(a);save();show('alarms');renderAlarms();toast('Alarm set for '+inTxt(nextAt(a)))};
+$('adel').onclick=()=>{const a=curA;if(!a)return;stopAll();const i=S.alarms.indexOf(a);S.alarms.splice(i,1);save();show('alarms');renderAlarms();
+  toast('Alarm deleted',()=>{S.alarms.splice(i,0,a);save();renderAlarms()});setTimeout(()=>{if(!S.alarms.includes(a)&&a.voice)aDel(a.voice)},6000)};
+
+/* ---------- ringing ---------- */
+let ringing=null,clockT=null,vibT=null,wake=null;
+function fire(a){ringing=a;const n=S.notes.find(x=>x.id===a.noteId);
+  $('olbl').textContent=a.label||'Alarm';$('onote').textContent=n?((n.title?n.title+'\n':'')+n.body):'';$('osnz').textContent='Snooze '+a.snooze+' min';
+  const tick=()=>{$('onow').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};tick();clockT=setInterval(tick,1000);
+  $('ov').classList.add('on');playAlarm(a);
+  if(a.vib&&navigator.vibrate){const v=()=>{try{navigator.vibrate([400,200,400])}catch(e){}};v();vibT=setInterval(v,2000)}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification(a.label||'Alarm',{body:fmtT(a.time)})}catch(e){}}
+function endRing(){stopAll();clearInterval(clockT);clearInterval(vibT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('ov').classList.remove('on');const a=ringing;ringing=null;return a}
+$('ostop').onclick=()=>{const a=endRing();if(a){a.snoozeAt=null;if(!a.days.length)a.on=false;save();renderAlarms();renderNotes()}};
+$('osnz').onclick=()=>{const a=endRing();if(a){a.snoozeAt=Date.now()+a.snooze*60e3;save();renderAlarms();toast('Snoozed for '+a.snooze+' min')}};
+function check(){if(ringing)return;const now=new Date(),t=now.getTime(),key=dayKey(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  for(const a of S.alarms){if(!a.on)continue;
+    if(a.snoozeAt&&a.snoozeAt<=t&&t-a.snoozeAt<5*60e3){a.snoozeAt=null;save();return fire(a)}
+    if(a.time===key.slice(11)&&a.lastKey!==key&&(!a.days.length||a.days.includes(now.getDay()))&&!(a.snoozeAt>t)){a.lastKey=key;save();return fire(a)}}}
+$('arm').onclick=async()=>{ac();if(ctx){const t=ctx.currentTime;tone(ctx.destination,880,t,.15,'sine',.2,6000)}$('armb').hidden=true;
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}toast('Sound on. Keep the app open for alarms.')};
+document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()},{passive:true});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){check();renderAlarms();renderNotes();if(wake)try{wake=await navigator.wakeLock.request('screen')}catch(e){}}});
+
+/* ---------- navigation ---------- */
+let tab='notes';
+function show(v){for(const k of['notes','note','alarms','alarm'])$('v-'+k).classList.toggle('on',k===v);
+  if(v==='notes'||v==='alarms'){tab=v;$('t-notes').setAttribute('aria-current',v==='notes');$('t-alarms').setAttribute('aria-current',v==='alarms')}
+  const list=v==='notes'||v==='alarms';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':'New note');scrollTo(0,0)}
+$('t-notes').onclick=()=>{show('notes');renderNotes()};$('t-alarms').onclick=()=>{show('alarms');renderAlarms()};
+$('fab').onclick=()=>tab==='alarms'?openAlarm():openNote();
+
+/* ---------- boot ---------- */
+(async()=>{document.title=APP_NAME;$('brand').innerHTML=esc(APP_NAME.replace(/\.$/,''))+(APP_NAME.endsWith('.')?'<span class="dot2">.</span>':'');$('today').textContent=new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+  idb=await openDB();const st=await kvGet('app2');
+  if(st&&st.notes)S=Object.assign(S,st);
+  else{const t=Date.now();S.notes=[
+    {id:uid(),created:t,updated:t,title:'This week',body:'[x] Book dentist appointment\n[ ] Send invoice to client\n[ ] Renew gym membership\n#todo',pinned:true,color:'#38d9ff',audio:null},
+    {id:uid(),created:t-1,updated:t-60e3,title:'Morning routine',body:'Water, 10 min stretch, review today\'s top 3 tasks.\n#habits',pinned:false,color:'#b6ff3b',audio:null}];
+   S.alarms=[{id:uid(),...defAlarm(),time:'07:00',days:[1,2,3,4,5],label:'Wake up',noteId:S.notes[1].id,on:false,snoozeAt:null,lastKey:''}];save()}
+  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  renderNotes();renderAlarms();setInterval(check,1000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
+}
+</script>
+</body>
+</html>
