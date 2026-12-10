@@ -207,9 +207,27 @@ nav svg{width:22px;height:22px}
 .qbtn:active{transform:scale(.96)}
 .cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 16px;padding:0 4px 20px}
 .bub{width:var(--s);height:var(--s);border-radius:50%;border:0;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,#fff 30%,var(--c)),var(--c) 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;box-shadow:var(--sh)}
-.bub b{font:400 16px/1.1 var(--hud);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bub{position:relative;contain:layout style;will-change:transform;transition:width .4s,height .4s}
+.bub::before{content:"";position:absolute;left:18%;top:11%;width:34%;height:18%;border-radius:50%;background:rgba(255,255,255,.4);transform:rotate(-28deg);pointer-events:none}
+.bub.pic::before{opacity:.35}
+.bub b{font:400 16px/1.1 var(--hud);max-width:84%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.row3{display:flex;gap:6px;margin-top:5px;position:relative}
+.row3 i{display:inline-flex;align-items:center;gap:2px;font:700 11px Inter,sans-serif;font-style:normal;background:rgba(0,0,0,.18);border-radius:99px;padding:2px 6px 2px 4px}
+.row3 svg{width:11px;height:11px}
+.cnt2{position:absolute;right:-6px;top:-6px;width:36px;height:36px;display:grid;place-items:center;animation:wob 3s ease-in-out infinite}
+.cnt2 .burst{position:absolute;inset:0;width:100%;height:100%;fill:var(--gold);stroke:var(--stroke,#1a1b2e);stroke-width:2;stroke-linejoin:round}
+.cnt2 em{position:relative;font:400 14px var(--hud);font-style:normal;color:#1a1b2e}
+@keyframes wob{50%{transform:rotate(12deg) scale(1.06)}}
+.ping{position:absolute;left:8%;top:14%;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.ping::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--acc);animation:pg 1.6s ease-out infinite}
+@keyframes pg{to{transform:scale(1.8);opacity:0}}
+.bub.empty{filter:saturate(.75)}
+.bub:active{transform:scale(.92)!important;transition:transform .1s}
+.qbtn{position:relative}.qbtn::before{content:"";position:absolute;left:20%;top:12%;width:30%;height:16%;border-radius:50%;background:rgba(255,255,255,.35);transform:rotate(-28deg)}
+.qbtn .zz{position:absolute;right:17%;top:15%;font:400 20px var(--hud);color:#fff;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.25);animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{50%{transform:translate(4px,-6px) rotate(10deg)}}
 .bub small{font-size:12px;opacity:.9}
-.bub:nth-child(3n+2){margin-top:34px}.bub:nth-child(3n){margin-top:-8px}
+.cloud .bub:nth-child(3n+2){margin-top:30px}.cloud .bub:nth-child(3n){margin-top:-10px}.cloud .bub:nth-child(4n){margin-top:18px}
 .bub.add{background:none;color:var(--soft);border:2px dashed color-mix(in srgb,var(--soft) 60%,transparent);box-shadow:none}
 .bub.add svg{width:24px;height:24px}
 .bub:active{transform:scale(.94)}
@@ -262,7 +280,7 @@ h1,h2,.qa h2,.fo b,.a .tm,.ov .now,.ov .lbl,.big-time,.mo .v,.fo .cnt,.ttl{font-
 .toast{border:2px solid var(--stroke);box-shadow:3px 3px 0 var(--stroke)}
 nav{border-top:2px solid var(--stroke)}
 
-@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+@media(prefers-reduced-motion:reduce){.fl,.cnt2,.ping::after,.qbtn .zz{animation:none}}
 </style>
 </head>
 <body>
@@ -283,7 +301,7 @@ nav{border-top:2px solid var(--stroke)}
   <div id="hfold">
     <button class="qbtn fl" id="qopen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>
-      <b>Quick alarm</b><small id="qnext">Set one in seconds</small>
+      <span class="zz" aria-hidden="true">z<small style="font-size:12px">z</small></span><b>Quick alarm</b><small id="qnext">Set one in seconds</small>
     </button>
     <div class="cloud" id="folders"></div>
   </div>
@@ -646,9 +664,24 @@ const inF=id=>S.notes.filter(n=>(S.folders.some(f=>f.id===n.folder)?n.folder:'')
 const ICF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 const ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const kids=id=>S.folders.filter(f=>(f.parent||'')===(id||'')&&id!==undefined);
-function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'';const n=inF(id).length,k=id?kids(id).length:0,d=id?S.docs.filter(x=>x.folder===id).length:0,tot=n+k+d,sz=small?84:104+Math.min(5,tot)*8;
-  const sub=[n?n+(n===1?' note':' notes'):'',k?k+(k===1?' folder':' folders'):'',d?d+(d===1?' doc':' docs'):''].filter(Boolean).slice(0,small?1:2).join(' · ')||'Empty';
-  return '<button class="bub fl'+(pic?' pic':'')+'" data-f="'+esc(id)+'" style="--c:'+esc(col)+';--s:'+sz+'px;animation-delay:-'+(i*1.7)+'s'+(pic?';--img:url('+pic+')':'')+'"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></button>'}
+const MI={n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M8 13h8M8 17h5"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/></svg>',
+ k:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>',
+ e:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>'};
+function stats(id){const all=[];if(id){const st=[id];while(st.length){const x=st.pop();all.push(x);kids(x).forEach(k=>st.push(k.id))}}else all.push('');
+  const inAll=v=>all.includes(v||'');
+  return{n:S.notes.filter(n=>inAll(S.folders.some(f=>f.id===n.folder)?n.folder:'')).length,d:id?S.docs.filter(x=>inAll(x.folder)).length:0,k:all.length-1,
+    r:id?S.alarms.filter(a=>a.on&&inAll(a.folder)).length:0,e:id?S.emails.filter(m=>m.status!=='sent'&&inAll(m.folder)).length:0}}
+const BURST='<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l4 8 8-4-1 9 9 2-7 6 6 7-9 1 1 9-8-4-3 8-4-8-8 4 1-9-9-1 6-7-7-6 9-2-1-9 8 4z"/></svg>';
+function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'';
+  const st=stats(id),tot=st.n+st.d+st.k+st.r+st.e,sz=small?Math.round(78+8*Math.sqrt(Math.min(tot,30))):Math.round(96+15*Math.sqrt(Math.min(tot,40)));
+  const due=id?S.emails.some(m=>m.status==='due'||(m.status==='planned'&&m.at-Date.now()<864e5)&&[id,...kids(id).map(k=>k.id)].includes(m.folder)):false;
+  const row=['n','d','r','e','k'].filter(k=>st[k]).slice(0,small?2:3).map(k=>'<i>'+MI[k]+st[k]+'</i>').join('');
+  const dur=(5.5+(i*1.37)%3).toFixed(2);
+  return '<button class="bub fl'+(pic?' pic':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+'">'+
+   (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
+   '<b>'+esc(name)+'</b>'+(row?'<span class="row3">'+row+'</span>':'<small>Empty</small>')+'</button>'}
 function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
