@@ -804,7 +804,7 @@ function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
   else $('hres').innerHTML='';
-  $('folders').innerHTML=bubble('','Drafts','#8b6cf6',0)+S.folders.filter(f=>!f.parent).map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Folder</small></button>';
+  $('folders').innerHTML=bubble('','Drafts','#8b6cf6',0)+S.folders.filter(f=>!f.parent).map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Activity</small></button>';
   const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. What do you need?';
   const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds';
   renderMo()}
