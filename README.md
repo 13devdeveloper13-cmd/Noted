@@ -10,8 +10,32 @@ A focused productivity app for your phone, with a light game feel.
 - **Alarms with a sound mixer:** time and repeat days, a mix of background sounds (chime, rain, lo-fi, cinematic, ambient, birds), plus your own recorded voice note with its own volume, delay and repeat. Fade-in, snooze and vibration.
 - **Momentum:** a daily goal ring and streak for checklist items you complete.
 
-This is v1, a single-page web app served by GitHub Pages. Open it on your phone and choose "Add to Home Screen".
+- **Everything is connected:**
+  - An activity holds its notes, checklists, voice notes, alarms, emails and documents, with filter chips to see one kind at a time.
+  - A ringing alarm shows its linked note or checklist. You can tick items off right there, or open the note. Ticking off the item a reminder was set for stops the alarm, and a reminder for an item that is already done does not ring.
+  - One tap turns a checklist item into a reminder (the bell next to it) and a note into an alarm or a planned email. Dictate turns speech into note text where the browser supports it.
+  - **Today** on the home screen gathers alarms, planned emails and notes tagged #today from every activity, in time order.
+
+This is v1, a web app with no build step, served by GitHub Pages. Open it on your phone and choose "Add to Home Screen".
 
 Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
 
 Two looks, picked under Alarms > Look: **Soft** (default: white and soft lavender, a lavender-pink-peach gradient for progress, the main actions and the ringing time, pastel activity rows tinted by their colour, round outlined icon buttons, a dark pill tab bar, Plus Jakarta Sans) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
+
+## Code layout
+
+Styles stay in `index.html`. The script is split by feature into plain files under `js/`, loaded in order with ordinary `<script>` tags (no build tools):
+
+| File | What it does |
+| --- | --- |
+| `core.js` | helpers, storage, toast |
+| `links.js` | the link layer: which activity an item belongs to, what a note is linked to, what is due today |
+| `audio.js` | sound engine, recorder, ringtones |
+| `today.js` | daily progress and the Today list |
+| `notes.js` | notes, note editor, checklist reminders, dictation |
+| `activities.js` | home screen, activities, documents |
+| `emails.js` | planned emails |
+| `alarms.js` | quick alarm, alarms, ringing screen |
+| `app.js` | navigation and start-up |
+
+Modules ask `Links` how things connect instead of reading each other's data. Links come from a few fields: `folder` on notes, docs, alarms and emails, `noteId` on alarms and emails, and `item` on an alarm set for a checklist line.

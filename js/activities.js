@@ -1,0 +1,106 @@
+/* ---------- home + folders ---------- */
+let curF='',hq='';
+const FCOL=['#4f7cff','#12b76a','#f59f00','#ff5a5f','#8b5cf6','#00a8c6'];
+const fName=id=>id?(S.folders.find(f=>f.id===id)?.name||'Drafts'):'Drafts';
+const inF=id=>S.notes.filter(n=>(S.folders.some(f=>f.id===n.folder)?n.folder:'')===(id||''));
+const ICF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const kids=id=>S.folders.filter(f=>(f.parent||'')===(id||'')&&id!==undefined);
+const MI={n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M8 13h8M8 17h5"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/></svg>',
+ k:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>',
+ e:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>'};
+function stats(id){const all=[];if(id){const st=[id];while(st.length){const x=st.pop();all.push(x);kids(x).forEach(k=>st.push(k.id))}}else all.push('');
+  const inAll=v=>all.includes(v||'');
+  return{n:S.notes.filter(n=>inAll(S.folders.some(f=>f.id===n.folder)?n.folder:'')).length,d:id?S.docs.filter(x=>inAll(x.folder)).length:0,k:all.length-1,
+    r:id?S.alarms.filter(a=>a.on&&inAll(a.folder)).length:0,e:id?S.emails.filter(m=>m.status!=='sent'&&inAll(m.folder)).length:0}}
+const BURST='<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l4 8 8-4-1 9 9 2-7 6 6 7-9 1 1 9-8-4-3 8-4-8-8 4 1-9-9-1 6-7-7-6 9-2-1-9 8 4z"/></svg>';
+function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'';
+  const st=stats(id),tot=st.n+st.d+st.k+st.r+st.e,sz=small?Math.round(78+8*Math.sqrt(Math.min(tot,30))):Math.round(96+15*Math.sqrt(Math.min(tot,40)));
+  const due=id?S.emails.some(m=>m.status==='due'||(m.status==='planned'&&m.at-Date.now()<864e5)&&[id,...kids(id).map(k=>k.id)].includes(m.folder)):false;
+  const row=['n','d','r','e','k'].filter(k=>st[k]).slice(0,small?2:3).map(k=>'<i>'+MI[k]+st[k]+'</i>').join('');
+  const dur=(5.5+(i*1.37)%3).toFixed(2);
+  return '<button class="bub fl'+(pic?' pic':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+'">'+
+   (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
+   '<b>'+esc(name)+'</b>'+(row?'<span class="row3">'+row+'</span>':'<small>Empty</small>')+'</button>'}
+function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
+  if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+    $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
+  else $('hres').innerHTML='';
+  $('folders').innerHTML=bubble('','Drafts','#8b6cf6',0)+S.folders.filter(f=>!f.parent).map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Activity</small></button>';
+  const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. What matters today?';
+  const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds';
+  renderToday();renderMo()}
+$('hsearch').onclick=()=>{const b=$('hsbox');b.hidden=!b.hidden;if(!b.hidden)$('hq').focus();else{$('hq').value='';hq='';renderHome()}};
+$('mo').onclick=()=>toast($('mot').textContent+' today · '+$('mos').textContent+' streak');
+function skinUI(){document.querySelectorAll('#skin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===document.documentElement.dataset.skin))}
+$('skin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){setSkin(b.dataset.k);skinUI()}});skinUI();
+$('qopen').onclick=()=>{qaSetMins(QA.mins);$('qsheet').classList.add('on')};
+$('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$('qsheet').classList.remove('on')}});
+$('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
+$('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
+$('hres').addEventListener('click',e=>listClick(e,renderHome));
+const fObj=id=>S.folders.find(f=>f.id===id);
+function path(id){const out=[];let f=fObj(id),g=0;while(f&&f.parent&&g++<20){f=fObj(f.parent);if(f)out.unshift(f.name)}return out}
+function openFolder(id){curF=id;kindF='';query='';tagF='';$('q').value='';show('folder');renderFolder()}
+const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';
+const ICDOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+const thumbs={};
+async function thumb(d){if(thumbs[d.id]!==undefined)return;thumbs[d.id]='';if(!/^image\//.test(d.type))return;const b=await aGet(d.blob);if(b){thumbs[d.id]=URL.createObjectURL(b);const el=document.querySelector('[data-doc="'+d.id+'"] .ic2');if(el)el.innerHTML='<img alt="" src="'+thumbs[d.id]+'">'}}
+function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav');if(f&&f.pic){fv.hidden=false;fv.style.backgroundImage='url('+f.pic+')'}else fv.hidden=true;$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';$('fbar').hidden=!id;
+  const p=id?path(id):[];$('fcrumb').textContent=['Home',...p].join(' › ');
+  $('fsubs').innerHTML=id?kids(id).map((k,i)=>bubble(k.id,k.name,k.color,i,true)).join(''):'';
+  const has=Links.itemsIn(id);kindsUI(has);const k=kindF,see=x=>!k||k===x;
+  $('fsubs').hidden=!!k;
+  const rems=id&&see('alarms')?has.alarms:[];
+  $('frems').innerHTML=rems.length?'<div class="sec"><h2>Reminders</h2></div>'+rems.map(a=>{const n=Links.note(a.noteId),lk=a.item?'☐ '+a.item:n?'Opens '+(n.title||'note'):'';
+    return '<div class="card rw" data-al="'+esc(a.id)+'"><span class="tm2">'+esc(fmtT(a.time))+'</span><span class="tx"><b>'+esc(a.label||'Reminder')+'</b><small>'+esc([repText(a.days)+(a.on?'':' · off'),lk].filter(Boolean).join(' · '))+'</small></span></div>'}).join(''):'';
+  const docs=id&&see('docs')?has.docs.sort((a,b)=>b.added-a.added):[];
+  $('fdocs').innerHTML=docs.length?'<div class="sec"><h2>Documents</h2><span>'+docs.length+'</span></div>'+docs.map(d=>'<div class="card rw" data-doc="'+esc(d.id)+'"><span class="ic2">'+(thumbs[d.id]?'<img alt="" src="'+thumbs[d.id]+'">':ICDOC)+'</span><span class="tx"><b>'+esc(d.name)+'</b><small>'+esc(fmtSize(d.size))+' · '+esc(ago(d.added))+'</small></span><button class="mini warn" data-ddel="'+esc(d.id)+'">Remove</button></div>').join(''):'';
+  const ms=id&&see('emails')?has.emails.sort((a,b)=>(a.status==='sent')-(b.status==='sent')||a.at-b.at):[];
+  $('fmails').innerHTML=ms.length?'<div class="sec"><h2>Planned emails</h2><span>'+ms.filter(m=>m.status!=='sent').length+' to send</span></div>'+ms.map(m=>{const ac=S.accounts.find(x=>x.id===m.account);
+    return '<div class="card rw" data-mail="'+esc(m.id)+'"'+(m.status==='sent'?' style="opacity:.6"':'')+'><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="tx"><b>'+esc(m.subject||'(no subject)')+'</b><small>'+esc((m.status==='sent'?'Sent · ':'')+'To '+(m.to||'?')+' · '+new Date(m.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(ac?' · '+ac.provider:''))+'</small></span></div>'}).join(''):'';
+  docs.forEach(thumb);renderNotes()}
+/* filter an activity by kind: everything it holds, or only its notes, checklists, voice notes, alarms, emails or documents */
+let kindF='';
+const KINDS=[['notes','Notes'],['checklists','Checklists'],['voice','Voice'],['alarms','Alarms'],['emails','Emails'],['docs','Documents']];
+function kindsUI(has){const ks=KINDS.filter(([k])=>has[k].length);if(kindF&&!ks.some(([k])=>k===kindF))kindF='';
+  $('fkinds').innerHTML=curF&&ks.length>1?['<button data-k="" aria-pressed="'+(!kindF)+'">All</button>',...ks.map(([k,n])=>'<button data-k="'+k+'" aria-pressed="'+(k===kindF)+'">'+n+' '+has[k].length+'</button>')].join(''):''}
+$('fkinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;renderFolder()}});
+$('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFolder(f.parent);else{show('home');renderHome()}};
+$('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
+$('fsub').onclick=()=>openSheet(null,curF);
+$('frem').onclick=()=>openAlarm(null,null,curF);
+$('frems').addEventListener('click',e=>{const r=e.target.closest('[data-al]');if(!r)return;const a=S.alarms.find(x=>x.id===r.dataset.al);if(a)openAlarm(a)});
+const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
+$('fdoc').onclick=()=>docIn.click();
+docIn.addEventListener('change',async()=>{const fs=[...docIn.files];docIn.value='';for(const f of fs){const bid='d'+uid();await aSet(bid,f);S.docs.push({id:'x'+uid(),folder:curF,name:f.name,type:f.type||'',size:f.size,blob:bid,added:Date.now()})}save();renderFolder();if(fs.length)toast(fs.length===1?'Document added':fs.length+' documents added')});
+$('fdocs').addEventListener('click',async e=>{const del=e.target.closest('[data-ddel]');if(del){const d=S.docs.find(x=>x.id===del.dataset.ddel);if(!d)return;const i=S.docs.indexOf(d);S.docs.splice(i,1);save();renderFolder();
+    toast('Document removed',()=>{S.docs.splice(i,0,d);save();renderFolder()});setTimeout(()=>{if(!S.docs.includes(d))aDel(d.blob)},6000);return}
+  const r=e.target.closest('[data-doc]');if(!r)return;const d=S.docs.find(x=>x.id===r.dataset.doc);if(!d)return;const b=await aGet(d.blob);if(!b){toast('File not found on this device');return}
+  const url=URL.createObjectURL(b);$('pvname').textContent=d.name;$('pvopen').href=url;
+  $('pvbody').innerHTML=/^image\//.test(d.type)?'<img alt="" src="'+url+'">':/^audio\//.test(d.type)?'<audio controls src="'+url+'" style="width:100%"></audio>':/^video\//.test(d.type)?'<video controls src="'+url+'" style="width:100%"></video>':'<p class="hint">No preview for this file type. Tap Open to view it.</p>';
+  $('pview').classList.add('on')});
+$('pvclose').onclick=()=>$('pview').classList.remove('on');$('pview').addEventListener('click',e=>{if(e.target.id==='pview')$('pview').classList.remove('on')});
+let shF=null,shCol=FCOL[0];
+function shColors(){$('shc').innerHTML=FCOL.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===shCol)+'" style="--c:'+c+'" aria-label="colour"></button>').join('')}
+$('shc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCol=b.dataset.c;shColors()}});
+let shParent='',shPic='';
+function shPicUI(){$('shp').style.backgroundImage=shPic?'url('+shPic+')':'';$('shprm').hidden=!shPic;$('shpick').textContent=shPic?'Change picture':'Choose picture'}
+const picIn=document.createElement('input');picIn.type='file';picIn.accept='image/*';picIn.hidden=true;document.body.appendChild(picIn);
+$('shpick').onclick=()=>picIn.click();$('shprm').onclick=()=>{shPic='';shPicUI()};
+picIn.addEventListener('change',()=>{const f=picIn.files[0];picIn.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const S2=360,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.max(S2/img.width,S2/img.height),w=img.width*k,h=img.height*k;
+    c.getContext('2d').drawImage(img,(S2-w)/2,(S2-h)/2,w,h);shPic=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);shPicUI()};
+  img.onerror=()=>toast('This picture could not be opened');img.src=url});
+function openSheet(f,parent){shF=f||null;shParent=parent||'';shPic=f?.pic||'';shPicUI();shCol=f?.color||FCOL[S.folders.length%FCOL.length];$('sht').textContent=f?'Edit folder':shParent?'New folder in '+fName(shParent):'New activity folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
+const closeSheet=()=>$('sheet').classList.remove('on');
+$('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
+  if(shF){shF.name=name;shF.color=shCol;shF.pic=shPic;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+$('shd').onclick=()=>{const f=shF;if(!f)return;const up=f.parent||'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id);
+  mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up||'');mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();
+  if(up)openFolder(up);else{show('home');renderHome()}
+  toast('Folder deleted. Its content moved '+(up?'up':'to Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);save();renderHome()})};
+$('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};
