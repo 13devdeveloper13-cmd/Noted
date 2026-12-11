@@ -14,4 +14,4 @@ This is v1, a single-page web app served by GitHub Pages. Open it on your phone 
 
 Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
 
-The colour theme lives in one block (`<style id="theme">` in index.html) so it can be swapped. Light and dark themes are planned.
+Two looks, picked under Alarms > Look: **Soft** (default: white and soft lavender, a lavender-pink-peach gradient for progress, the main actions and the ringing time, pastel activity rows tinted by their colour, round outlined icon buttons, a dark pill tab bar, Plus Jakarta Sans) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
