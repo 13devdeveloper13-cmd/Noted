@@ -18,7 +18,7 @@ function noteHTML(n){const lines=n.body.split('\n'),items=[],rest=[];
    (items.length?'<ul class="cl">'+items.slice(0,6).map(x=>'<li><input type="checkbox" data-line="'+x.i+'"'+(x.done?' checked':'')+' aria-label="Toggle item"><span class="'+(x.done?'x':'')+'">'+esc(x.t)+'</span>'+bellHTML(n,x)+'</li>').join('')+(items.length>6?'<li class="hint">+'+(items.length-6)+' more</li>':'')+'</ul>':'')+
    '<div class="meta">'+chips.join('')+'<span style="margin-left:auto">'+esc(ago(n.updated))+'</span></div></article>'}
 
-function renderNotes(){const q=query.trim().toLowerCase(),k=curF?kindF:'',hideN=['alarms','emails','docs'].includes(k);
+function renderNotes(){const q=query.trim().toLowerCase(),k=curF?kindF:'',hideN=['emails','docs'].includes(k);
   const base=hideN?[]:inF(curF).filter(n=>k==='checklists'?Links.checklist(n).length:k==='voice'?n.audio:true);
   $('fsearch').hidden=$('tags').hidden=hideN;
   const all=[...new Set(base.flatMap(n=>tagsOf(n.body)))].sort();
