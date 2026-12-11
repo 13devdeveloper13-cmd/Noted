@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="sticker">
+<html lang="en" data-skin="soft">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161b26" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#130e22" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Noted.">
 <link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
 <title>Noted.</title>
 <meta name="claude:search" content="Noted. is a warm, colourful productivity app organised by activity folders that hold notes, sub-folders, documents, reminders and planned emails, whose calm home screen shows a curved quick-alarm banner and floating folder bubbles, with a light video-game feel (bright colourful tiles with a subtle comic-book outline style in light or dark mode, a daily momentum ring and streak) for phones with two parts: practical notes and alarms with a sound mixer. Notes support search, pinning, color labels, hashtags, checklists and voice notes. Alarms let you set a time and repeat days, blend background sounds like rain, lo-fi, cinematic or ambient pads with a chime, and mix in a recorded voice note with its own volume, delay and repeat, in a clean minimal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter+Tight:wght@600;700&family=Nunito+Sans:wght@400;600;700&family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, serious, efficient; a tool you trust with your mornings
    IDEA: a pocket notebook paired with a bedside clock radio and its mixing knobs
@@ -286,145 +286,128 @@ nav{border-top:2px solid var(--stroke)}
 
 @media(prefers-reduced-motion:reduce){.fl,.cnt2,.ping::after,.qbtn .zz{animation:none}}
 </style>
-<style id="theme-sticker" class="skin-sticker">
-/* THEME MODULE: "Sticker notebook". Calm sage paper with a dot grid, forest-green actions, a soft sage sticky note for the quick alarm,
-   comic ink outlines with hard offset shadows, glossy folder cards. Nunito (rounded, steady) for headings, Inter Tight for times, Nunito Sans for reading. */
+<style id="theme-soft" class="skin-soft">
+/* THEME MODULE: "Soft". White and soft lavender, a lavender-pink-peach gradient for what matters (progress, the main action, the ringing time),
+   round outlined icon buttons, pastel activity rows, a dark pill tab bar. Plus Jakarta Sans throughout. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f1,#141a17);--card:light-dark(#fffefb,#1e2622);--ink:light-dark(#1f3b33,#e9efe9);--soft:light-dark(#5b6f66,#9db0a6);
---line:light-dark(#dde5dc,#2e3a34);--well:light-dark(#edf2ea,#19201c);
---acc:light-dark(#2f6b55,#8fd1b0);--accd:light-dark(#1f4c3c,#5ea585);--accs:light-dark(#dcefe5,#22352d);--on:light-dark(#fff,#10201a);
---cy:light-dark(#2f6b55,#8fd1b0);--gold:#f5c35b;--ok:light-dark(#2f8a5e,#6fd39d);--hot:#f07b5a;--warn:light-dark(#c8432f,#ff8a73);
---blob1:transparent;--blob2:transparent;--blob3:transparent;
---sh:light-dark(0 2px 8px rgba(31,59,51,.08),0 2px 8px rgba(0,0,0,.4));
---hud:"Nunito","Nunito Sans",system-ui,sans-serif;--stroke:light-dark(#1f3b33,#070b09);
---dots:light-dark(#d2dccf,#26302b);--peel:light-dark(#fff,#e6ece6);--note:#cfe8d6;--noteink:#1f3b33;--notetext:#1f3b33;--tape:rgba(255,255,255,.6)}
+--bg:light-dark(#ffffff,#130e22);--card:light-dark(#f6f2ff,#1f1834);--ink:light-dark(#1c1530,#f1edfb);--soft:light-dark(#7b7591,#a59fbd);
+--line:light-dark(#ece8f4,#2e2647);--well:light-dark(#efeaf9,#1a142c);
+--acc:light-dark(#8b5cf6,#b9a0ff);--accd:light-dark(#6d3fe0,#9277f0);--accs:light-dark(#efe7ff,#2c2248);--on:#fff;
+--cy:light-dark(#8b5cf6,#b9a0ff);--gold:#ffc78a;--ok:light-dark(#22a06b,#5fd39e);--hot:#f59ac8;--warn:light-dark(#d6455d,#ff8197);
+--blob1:transparent;--blob2:transparent;--blob3:transparent;--stroke:transparent;--dots:transparent;
+--sh:light-dark(0 8px 24px -12px rgba(60,30,120,.18),0 8px 24px -12px rgba(0,0,0,.6));
+--hud:"Plus Jakarta Sans",system-ui,sans-serif;
+--g:linear-gradient(100deg,#b58cff 0%,#f59ac8 55%,#ffc78a 100%);--nav:light-dark(#1e1240,#0b0716)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body{font-family:"Nunito Sans",system-ui,-apple-system,sans-serif;background:radial-gradient(circle,var(--dots) 1.2px,transparent 1.5px) 0 0/22px 22px,var(--bg);background-attachment:scroll}
-h1,h2,.ttl,.qa h2,.fo b{font-family:var(--hud);font-weight:800;letter-spacing:0}
-h3{font-weight:700}
-.top h1{font-size:40px;line-height:1.05}.top h1 .dot2{color:var(--hot)}
-.fhead h1{font-size:30px}
-.sec h2{font:700 14px "Nunito Sans",sans-serif;color:var(--soft)}
-.row3 i{font-family:"Nunito Sans",sans-serif}
-.card{border:0;border-radius:14px;box-shadow:var(--sh)}
-.btn{border-radius:12px}
-.btn.pri{box-shadow:0 3px 0 var(--accd)}.btn.pri:active{box-shadow:none;transform:translateY(3px)}
-.fab{border-radius:50%;background:var(--hot);color:#fff;box-shadow:0 8px 16px -6px rgba(255,107,74,.7)}
-.pill{border:0;box-shadow:var(--sh);border-radius:14px}.pill:active{transform:scale(.97)}
-.picprev,.fav{border:3px solid var(--peel);box-shadow:var(--sh)}
-.n::before{width:5px;box-shadow:none}
-.cl input:checked{box-shadow:none}
-.tg input:checked{background:var(--acc)}
-nav{background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line)}
-nav button[aria-current=true] svg{filter:none}
-.seg button[aria-pressed=true],.tags button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-/* times: clean and confident, set apart from the marker headings */
-.a .tm,.rw .tm2,.big-time,.ov .now,.qa input[type=time],.qbtn .go{font-family:"Inter Tight",Inter,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.a .tm{font-size:40px}.a:not(.off) .tm{color:var(--acc);text-shadow:none}.a:not(.off){border-color:transparent}
-.rw .tm2{color:var(--acc)}
-.big-time{border:0;box-shadow:var(--sh);color:var(--acc)}
-.plus{font-family:var(--hud);font-weight:800;color:var(--hot);text-shadow:none}
-/* home: the sticky note */
-.qbtn{min-height:0;margin:22px 4px 38px;padding:22px 20px 24px;border:2.5px solid var(--stroke);border-radius:4px 4px 20px 4px;rotate:-1.2deg;background:var(--note);color:var(--noteink);box-shadow:4px 5px 0 var(--stroke)}
-.qbtn::before{right:auto;left:50%;top:-12px;width:92px;height:26px;border-radius:2px;translate:-50% 0;rotate:3deg;background:var(--tape);backdrop-filter:blur(2px)}
-.qbtn .zz{display:none}
-.qbtn .qi{width:54px;height:54px;background:var(--noteink);color:var(--note);border:0}
-.qbtn b{font:800 26px/1.1 var(--hud);white-space:nowrap;text-shadow:none}
-.qbtn small{opacity:.8}
-.qbtn .go{font:800 18px var(--hud);background:none;border:2.5px solid var(--noteink);color:var(--noteink);border-radius:99px;padding:5px 12px}
-.qbtn:active{rotate:0deg;transform:none}
-/* activities: glossy folders with papers peeking out of a front pocket */
-.fl{animation:none}
-.cloud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 0 20px}
-.cloud .bub{width:auto;height:auto;aspect-ratio:1.3;margin:0!important;rotate:none!important;border:0;border-radius:22px;padding:12px 14px;
-  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;overflow:hidden;color:#fff;
-  background:color-mix(in srgb,var(--c) 62%,#0e1530);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--c) 70%,#000)}
-.cloud .bub:not(.add)::before{display:block;content:"";position:absolute;left:12%;right:12%;top:12px;height:46%;width:auto;opacity:1;transform:none;border-radius:10px;
-  background:#fff;box-shadow:-14px 6px 0 -1px #e9eef7,14px 9px 0 -1px #f4f7fc}
-.cloud .bub.pic::before{background:var(--img) center/cover;box-shadow:-14px 6px 0 -1px #e9eef7,14px 9px 0 -1px #f4f7fc}
-.cloud .bub:not(.add)::after{content:"";position:absolute;left:0;right:0;bottom:0;top:38%;border-radius:20px 46% 22px 22px/20px 26px 22px 22px;
-  background:linear-gradient(170deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 85%,#000) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.96}
-.cloud .bub b,.cloud .bub .row3,.cloud .bub small{position:relative;z-index:2}
-.cloud .bub b{font:600 17px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;max-width:100%;text-shadow:none}
-.cloud .bub small{font-size:13px;opacity:.8}
-.cloud .bub .row3{margin-top:4px}.row3 i{background:rgba(255,255,255,.22);font-family:"Nunito Sans",sans-serif}
-.cloud .cnt2{position:absolute;z-index:3;right:10px;top:auto;bottom:12px;width:auto;height:auto;animation:none}
-.cnt2 .burst{display:none}
-.cnt2 em{display:block;background:rgba(255,255,255,.25);color:#fff;font:600 13px "Inter Tight",sans-serif;border-radius:99px;padding:2px 9px}
-.cloud .ping{z-index:3;left:auto;right:12px;top:12px;background:var(--hot);border-color:#fff}.ping::after{border-color:var(--hot)}
-.bub.empty{filter:saturate(.8)}
-.cloud .bub.add{grid-column:1/-1;aspect-ratio:auto;height:60px;flex-direction:row;justify-content:center;align-items:center;gap:8px;border-radius:99px;
-  background:color-mix(in srgb,var(--card) 85%,transparent);border:2px solid var(--line);box-shadow:var(--sh);color:var(--ink);font-weight:700}
-.cloud .bub.add small{font-size:16px;opacity:1;font-weight:700}.cloud .bub.add svg{width:20px;height:20px}
-.mini-cloud .bub{aspect-ratio:1.5}.mini-cloud .bub b{font-size:15px}
-.bub:active{transform:scale(.97)!important}
-
-/* quick alarm sheet: a full sticky note */
-.sheet .card.qa{background:var(--note);color:var(--noteink);border:0;box-shadow:none;border-radius:6px 6px 0 0}
-.qa h2{font-size:26px}.qa .hd span,.qa .l{color:var(--noteink)!important;font-weight:700}
-.qa .hint{color:rgba(31,59,51,.75)}
-.qa input[type=time]{color-scheme:light;background:#fff!important;color:var(--notetext)!important;font-size:40px;border:0!important;border-radius:10px;box-shadow:0 2px 0 rgba(31,42,68,.15)}
-.qa .btn.pri{background:var(--noteink);border:0;color:var(--note);box-shadow:2px 3px 0 rgba(0,0,0,.25);min-width:80px;font-size:17px}
-.qa .seg button{background:rgba(255,255,255,.5);border:2px solid var(--noteink);color:var(--noteink)}
-.qa .seg button[aria-pressed=true]{background:var(--noteink);border-color:var(--noteink);color:var(--note)}
-/* ringing: the note fills the screen */
-.ov{background:var(--note);color:var(--noteink)}
-.ov .now{color:var(--noteink);text-shadow:none;font-size:clamp(84px,28vw,128px);letter-spacing:-.05em}
-.ov .lbl{font-family:var(--hud);font-weight:800;font-size:24px}.ov .nt{color:rgba(31,59,51,.8)}
-.ov .wave i{background:var(--noteink)}
-.ov .btns .btn{background:rgba(255,255,255,.55);border:2px solid var(--noteink);color:var(--noteink)}
-.ov .btns .btn.pri{background:var(--noteink);color:var(--note);box-shadow:2px 3px 0 rgba(0,0,0,.25)}
-.toast{border-radius:12px}
-/* today: purpose and progress at a glance */
-.today{display:block;margin:4px 2px 6px;padding:14px 16px;border-radius:18px;background:var(--card);border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--stroke)}
+body{background:var(--bg);font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+h1,h2,h3,.ttl{font-family:var(--hud);font-weight:700;letter-spacing:-.02em}
+.top{margin-bottom:18px}.top h1{font-size:30px;font-weight:800}.top h1 .dot2{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .sub{font-size:15px;color:var(--soft);margin-top:4px}
+.app{padding-left:20px;padding-right:20px;padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+.sec h2{font:700 17px var(--hud);color:var(--ink);letter-spacing:-.01em}
+.ib{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg)}.ib:hover{background:var(--card)}.ib svg{width:20px;height:20px}
+.edtop .ib,.fhead .ib{border:1.5px solid var(--line)}
+.card{border:0;border-radius:24px;box-shadow:none;background:var(--card)}
+.in{border:1.5px solid var(--line);border-radius:16px;background:var(--bg)}
+.in:focus{border-color:#c9b3ff;box-shadow:0 0 0 3px var(--accs)}
+.btn{border:1.5px solid var(--line);border-radius:99px;background:var(--bg)}
+.btn.pri,.fab{background:var(--g);border:0;color:#fff;box-shadow:0 10px 24px -10px rgba(181,140,255,.8)}
+.btn.pri:active,.fab:active{transform:scale(.97);box-shadow:none}
+.fab{border-radius:50%;bottom:calc(env(safe-area-inset-bottom) + 100px)}
+/* pills: selected gets a gradient outline */
+.seg button,.tags button,.days button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.seg button[aria-pressed=true],.tags button[aria-pressed=true],.days button[aria-pressed=true]{color:var(--ink);border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
+.chip{border-radius:99px;background:var(--well)}
+.pill{border:1.5px solid var(--line);box-shadow:none;border-radius:18px;background:var(--bg)}.pill svg{color:var(--acc)}
+.tg input{background:var(--line)}.tg input:checked{background:var(--g)}
+.cl input{border-radius:50%;border-color:#cbbff0}.cl input:checked{background:var(--g);border-color:transparent;box-shadow:none}
+.n{padding:16px 18px}.n::before{display:none}
+.n .pin{color:var(--acc)}
+.mo,#mo{display:none}
+/* today: like a goal card, with a striped gradient bar */
+.today{display:block;margin:0 0 14px;padding:18px 20px;border-radius:26px;background:var(--card)}
 .today .tl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.today b{font:800 17px var(--hud);letter-spacing:-.01em}
-.today span{font-size:13px;font-weight:700;color:var(--hot)}
-.today .tbar{height:10px;margin:10px 0 8px;border-radius:99px;background:var(--well);border:1.5px solid var(--stroke);overflow:hidden}
-.today .tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,var(--gold)));border-radius:99px;transition:width .6s cubic-bezier(.3,1.3,.5,1)}
-.today p{margin:0;color:var(--soft);font-size:14px}
-/* comic touch: ink outlines and hard offset shadows, kept soft enough to stay calm */
-.card{border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--stroke)}
-.btn{border:2px solid var(--stroke)}.btn.pri,.fab{border:2px solid var(--stroke);box-shadow:3px 4px 0 var(--stroke)}
-.btn.pri:active,.fab:active{transform:translate(3px,4px);box-shadow:none}
-.fab{background:var(--hot);color:#fff}
-.pill{border:2px solid var(--stroke);box-shadow:2px 3px 0 var(--stroke)}
-.cloud .bub:not(.add){border:2.5px solid var(--stroke);box-shadow:4px 5px 0 var(--stroke)}
-.cloud .bub.add{border:2px dashed color-mix(in srgb,var(--stroke) 55%,transparent);box-shadow:none}
-.qa input[type=time],.qa .btn.pri,.ov .btns .btn{border:2px solid var(--stroke)!important}
-.qbtn .go{border-color:var(--noteink)}
-.tg input{border:2px solid var(--stroke)}
-.seg button,.tags button,.days button{border:2px solid var(--stroke)}
-.sheet .card.qa{border:2.5px solid var(--stroke);border-bottom:0}
-/* premium pass: finer lines, quieter paper, ruled papers inside folders, more air */
-body{background:radial-gradient(circle,color-mix(in srgb,var(--dots) 70%,transparent) 1px,transparent 1.3px) 0 0/24px 24px,var(--bg)}
-.app{padding-left:20px;padding-right:20px}
-.top{margin-bottom:16px}.top h1{font-size:40px;letter-spacing:-.03em}
-.top .sub{font-size:15px;margin-top:2px}
-.qbtn{rotate:-.6deg;margin:18px 2px 30px;border-width:2px;box-shadow:3px 4px 0 var(--stroke)}
-.qbtn b{font-size:24px;letter-spacing:-.01em}
-.cloud{gap:16px}
-.cloud .bub:not(.add){border-width:2px;box-shadow:3px 4px 0 var(--stroke)}
-.cloud .bub:not(.add)::before{background:repeating-linear-gradient(transparent 0 13px,#e3eae4 13px 14px) 0 16px/100% calc(100% - 16px) no-repeat,#fff}
-.cloud .bub:not(.add)::after{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -14px 24px -14px rgba(0,0,0,.25)}
-.cloud .bub b{font-weight:700;font-size:17px}
-#mo{display:none}
-.cloud .bub:not(.add){--cm:color-mix(in oklab,var(--c) 70%,#7d9488);background:color-mix(in oklab,var(--cm) 62%,#13201b)}
-.cloud .bub:not(.add)::after{background:linear-gradient(170deg,color-mix(in oklab,var(--cm) 72%,#fff) 0%,var(--cm) 50%,color-mix(in oklab,var(--cm) 86%,#000) 100%)}
-.card{border-width:1.5px}
-.sec h2{letter-spacing:.01em}
-@media(prefers-reduced-motion:reduce){.bub{transition:none}}
+.today b{font:700 19px var(--hud);letter-spacing:-.02em}
+.today span{font-size:13px;font-weight:600;color:var(--soft)}
+.today p{margin:6px 0 0;color:var(--soft);font-size:14px;order:2}
+.today .tbar{height:12px;margin:16px 0 4px;border-radius:99px;background:var(--bg);overflow:hidden;border:0}
+.today .tbar i{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px),var(--g);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+/* quick alarm: a soft card with a gradient play-style button */
+.qbtn{min-height:0;margin:0 0 26px;padding:18px 20px;border:0;border-radius:26px;background:var(--card);color:var(--ink);box-shadow:none;rotate:none}
+.qbtn::before,.qbtn .zz{display:none}
+.qbtn .qi{width:52px;height:52px;background:var(--bg);color:var(--acc);border:1.5px solid var(--line)}
+.qbtn .qi svg{width:26px;height:26px}
+.qbtn b{font:700 19px var(--hud);letter-spacing:-.02em;text-shadow:none}.qbtn small{color:var(--soft);opacity:1;font-size:14px}
+.qbtn .go{display:grid;place-items:center;min-width:58px;height:58px;padding:0 10px;border-radius:99px;border:0;background:var(--g);color:#fff;font:700 15px var(--hud);box-shadow:0 10px 24px -10px rgba(245,154,200,.9)}
+.qbtn:active{transform:scale(.99)}
+/* activities: pastel rows, each tinted with its own colour */
+.fl{animation:none}
+.cloud{display:flex;flex-direction:column;gap:12px;padding:0 0 20px}
+.cloud .bub{position:relative;width:100%!important;height:auto!important;min-height:84px;margin:0!important;rotate:none!important;border:0;border-radius:24px;padding:16px 70px 16px 88px;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;color:var(--ink);overflow:visible;
+  background:color-mix(in srgb,var(--c) 11%,var(--bg));box-shadow:none;filter:none}
+.cloud .bub:not(.add)::before{display:block;content:"";position:absolute;left:16px;top:50%;width:56px;height:56px;translate:0 -50%;rotate:none;transform:none;opacity:1;border-radius:18px;
+  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 30%,#fff),color-mix(in srgb,var(--c) 55%,#fff));box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.cloud .bub:not(.add)::after{content:"";position:absolute;left:31px;top:50%;width:26px;height:26px;translate:0 -50%;background:var(--c);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.cloud .bub.pic::before{background:var(--img) center/cover}.cloud .bub.pic::after{display:none}
+.cloud .bub b{font:700 17px/1.25 var(--hud);letter-spacing:-.015em;max-width:100%;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cloud .bub small{font-size:14px;color:var(--soft);opacity:1;margin-top:2px}
+.cloud .bub .row3{margin-top:4px;gap:6px}.row3 i{background:var(--bg);color:var(--soft);font:600 12px "Plus Jakarta Sans",sans-serif;padding:3px 8px 3px 6px}
+.cloud .cnt2{position:absolute;right:18px;top:50%;translate:0 -50%;width:auto;height:auto;animation:none}
+.cnt2 .burst{display:none}
+.cnt2 em{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--bg);color:var(--ink);font:700 14px var(--hud)}
+.cloud .ping{left:62px;top:14px;background:var(--hot);border-color:var(--bg)}.ping::after{border-color:var(--hot)}
+.cloud .bub.add{min-height:60px;padding:0;flex-direction:row;justify-content:center;align-items:center;gap:8px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.cloud .bub.add small{font-size:16px;font-weight:700;color:var(--ink);margin:0}.cloud .bub.add svg{width:20px;height:20px}
+.bub:active{transform:scale(.98)!important}
+/* times */
+.a .tm,.rw .tm2,.big-time,.ov .now,.qa input[type=time]{font-family:var(--hud)!important;font-weight:700!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.a{border:0}.a:not(.off) .tm{color:var(--ink);text-shadow:none}.a.off .tm{color:var(--soft)}
+.rw .tm2{color:var(--acc)}
+.big-time{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px}
+.plus{color:var(--acc);text-shadow:none}
+/* quick alarm sheet */
+.sheet{background:rgba(20,12,40,.45);backdrop-filter:blur(4px)}
+.sheet .card,.sheet .card.qa{background:var(--bg);color:var(--ink);border:0;border-radius:30px 30px 0 0;box-shadow:none}
+.qa h2{font:700 22px var(--hud)}.qa .hd span,.qa .l{color:var(--soft)!important;font-weight:600}
+.qa .hint{color:var(--soft)}
+.qa input[type=time]{color-scheme:light dark;background:var(--card)!important;color:var(--ink)!important;font-size:40px;border:0!important;border-radius:20px;padding:6px 14px}
+.qa .btn.pri{background:var(--g);border:0;color:#fff;min-width:84px;font-size:17px;box-shadow:0 10px 24px -10px rgba(181,140,255,.8)}
+.qa .seg button{background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.qa .seg button[aria-pressed=true]{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box;color:var(--ink)}
+/* ringing: a soft glow ring around a gradient time */
+.ov{background:radial-gradient(55% 32% at 50% 30%,rgba(181,140,255,.28),transparent 70%),radial-gradient(60% 40% at 50% 34%,rgba(255,199,138,.22),transparent 72%),linear-gradient(light-dark(#fff,#130e22),light-dark(#f7f0ff,#1c1430));color:var(--ink)}
+.ov .now{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;font-size:clamp(80px,26vw,120px);margin-top:12vh;animation:none}
+.ov::before{content:"";position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12vh - 50px);width:300px;height:300px;translate:-50% 0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 20deg,#b58cff,#f59ac8,#ffc78a,#d9b8ff,#b58cff);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 88%,#000 96%,transparent 98%);mask:radial-gradient(closest-side,transparent 86%,#000 88%,#000 96%,transparent 98%);
+  opacity:.7;filter:blur(1px);animation:ringspin 14s linear infinite}
+.ov>*{position:relative}
+@keyframes ringspin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.ov::before{animation:none}}
+.ov .lbl{font:700 22px var(--hud)}.ov .nt{color:var(--soft)}
+.ov .wave i{background:var(--g)}
+.ov .btns .btn{background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.ov .btns .btn.pri{background:var(--g);border:0;color:#fff}
+/* tab bar: a dark floating pill */
+nav{left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:440px;margin:0 auto;padding:8px;border:0;border-radius:99px;background:var(--nav);backdrop-filter:none;gap:6px;box-shadow:0 14px 30px -14px rgba(30,18,64,.7)}
+nav button{flex-direction:row;gap:8px;min-height:52px;border-radius:99px;color:#b9b0d6;font-size:14px;font-weight:600}
+nav button[aria-current=true]{background:#fff;color:#1c1530}
+nav button[aria-current=true] svg{filter:none;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--g);color:#fff}
+.toast{border-radius:16px;background:var(--nav);color:#fff;bottom:calc(env(safe-area-inset-bottom) + 170px)}.toast button{color:#fff}
+.banner{background:var(--accs)}
+@media(prefers-reduced-motion:reduce){.today .tbar i{transition:none}}
 </style>
 <script>
-/* Pick the look before first paint. Sticker notebook is the default; Pop is kept as an option. */
+/* Pick the look before first paint. Soft is the default; Pop is kept as an option. */
 (function(){var s;try{s=localStorage.getItem('noted-skin')}catch(e){}
-window.setSkin=function(k){k=k==='pop'?'pop':'sticker';document.documentElement.dataset.skin=k;
+window.setSkin=function(k){k=k==='pop'?'pop':'soft';document.documentElement.dataset.skin=k;
  document.querySelectorAll('style.skin-pop').forEach(function(el){el.media=k==='pop'?'all':'not all'});
- document.querySelectorAll('style.skin-sticker').forEach(function(el){el.media=k==='sticker'?'all':'not all'});
- var m=document.querySelectorAll('meta[name=theme-color]');if(m.length>1){m[0].content=k==='pop'?'#fff6ee':'#f6f8fc';m[1].content=k==='pop'?'#14122a':'#161b26'}
+ document.querySelectorAll('style.skin-soft').forEach(function(el){el.media=k==='soft'?'all':'not all'});
+ var m=document.querySelectorAll('meta[name=theme-color]');if(m.length>1){m[0].content=k==='pop'?'#fff6ee':'#ffffff';m[1].content=k==='pop'?'#14122a':'#130e22'}
  try{localStorage.setItem('noted-skin',k)}catch(e){}};
-setSkin(s==='pop'?'pop':'sticker')})();
+setSkin(s==='pop'?'pop':'soft')})();
 </script>
 </head>
 <body>
@@ -499,7 +482,7 @@ setSkin(s==='pop'?'pop':'sticker')})();
   <div id="alist"></div>
   <div class="card info">
     <h3>Look</h3>
-    <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="sticker">Sticker notebook</button><button type="button" data-k="pop">Pop</button></div>
+    <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="soft">Soft</button><button type="button" data-k="pop">Pop</button></div>
     <h3>Good to know</h3>
     <ul>
       <li>This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>

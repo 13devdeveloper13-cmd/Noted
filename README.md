@@ -14,4 +14,4 @@ This is v1, a single-page web app served by GitHub Pages. Open it on your phone 
 
 Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
 
-Two looks, picked under Alarms > Look: **Sticker notebook** (default: dotted notebook paper, ballpoint blue, a yellow sticky note for the quick alarm and the ringing screen, folders as tilted die-cut stickers, Shantell Sans headings) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
+Two looks, picked under Alarms > Look: **Soft** (default: white and soft lavender, a lavender-pink-peach gradient for progress, the main actions and the ringing time, pastel activity rows tinted by their colour, round outlined icon buttons, a dark pill tab bar, Plus Jakarta Sans) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
