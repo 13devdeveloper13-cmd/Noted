@@ -63,7 +63,7 @@ async function speak(text,vol,onEnd){if(!text)return;
 async function playAlarm(a,{preview=false}={}){ac();if(!ctx)return;stopVoice();stopRing();bgOn=true;out.gain.value=a.vol;startBg(a.mix||{},1,preview?.5:a.fade);startRing(a.ring,preview?.3:Math.min(a.fade,8));
   const note=S.notes.find(n=>n.id===a.noteId);
   const blob=a.voice?await aGet(a.voice):(note&&note.audio?await aGet(note.audio):null);
-  const text=!blob&&a.read&&note?((note.title?note.title+'. ':'')+note.body.replace(/\[( |x|X)\]/g,'')):'';
+  const text=!blob&&a.read&&note?(a.item||((note.title?note.title+'. ':'')+note.body.replace(/\[( |x|X)\]/g,''))):'';
   if(!blob&&!text)return;
   const once=()=>{if(!bgOn)return;const again=()=>{if(bgOn&&a.vrep>0&&!preview)vTimer=setTimeout(once,a.vrep*1000)};
     blob?playBlob(blob,a.vvol,again):speak(text,a.vvol,again)};

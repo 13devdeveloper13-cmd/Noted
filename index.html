@@ -252,6 +252,11 @@ nav svg{width:22px;height:22px}
 .bub.pic{background:linear-gradient(rgba(10,12,20,.15),rgba(10,12,20,.55)),var(--img) center/cover}
 .fav{width:40px;height:40px;border-radius:50%;background:center/cover;border:2px solid var(--stroke,var(--line));flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* linked items: layout only, colours come from each look */
+.cl .bell{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:var(--soft);padding:0 4px;min-height:28px;min-width:28px;justify-content:center;border-radius:8px}
+.cl .bell svg{width:16px;height:16px}.cl .bell small{font-size:11px;font-weight:600}.cl .bell.on{color:var(--acc)}
+button.chip{border:0;cursor:pointer;font-family:inherit}#nlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ov .nt .cl{font-size:16px;margin-top:6px}.ov .nt .cl li{padding:5px 0}
 </style>
 <style id="theme-comic" class="skin-pop" media="not all">
 /* THEME MODULE, part 2: subtle comic finish. Ink outlines, hard offset shadows, halftone dots, rounded bold display type. Remove this block for a flat look. */
@@ -428,6 +433,7 @@ setSkin(s==='pop'?'pop':'soft')})();
   <div id="hfold">
     <section class="today" aria-label="Today's progress"><div class="tl"><b id="tdone">0 of 5 done today</b><span id="tstreak"></span></div><div class="tbar"><i id="tfill"></i></div><p id="tmsg"></p></section>
     <button class="qbtn" id="qopen"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg></span><span class="zz" aria-hidden="true">z<small style="font-size:12px">z</small></span><span class="qt"><b>Quick alarm</b><small id="qnext">Set one in seconds</small></span><span class="go" id="qgo">+15</span></button>
+    <div id="htoday"></div>
     <div class="cloud" id="folders"></div>
   </div>
 </section>
@@ -441,11 +447,12 @@ setSkin(s==='pop'?'pop':'soft')})();
     <button class="ib" id="fedit" aria-label="Rename or delete folder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="fbar" id="fbar"><button class="pill" id="fsub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Folder</button><button class="pill" id="fdoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Document</button><button class="pill" id="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Reminder</button><button class="pill" id="fmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button></div>
+  <div class="tags" id="fkinds"></div>
   <div class="cloud mini-cloud" id="fsubs"></div>
   <div id="frems"></div>
   <div id="fmails"></div>
   <div id="fdocs"></div>
-  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search in this folder" aria-label="Search notes"></div>
+  <div class="search" id="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Search in this folder" aria-label="Search notes"></div>
   <div class="tags" id="tags"></div>
   <div id="nlist"></div>
 </section>
@@ -466,10 +473,12 @@ setSkin(s==='pop'?'pop':'soft')})();
     <div class="toolbar">
       <button type="button" class="mini" id="ncheck">Add checklist item</button>
       <button type="button" class="mini" id="nstamp">Insert date</button>
+      <button type="button" class="mini" id="ndict" hidden>Dictate</button>
       <span class="hint" style="margin:0 0 0 auto" id="nwc">0 words</span>
     </div>
     <div class="row2"><div><label class="l" for="nfolder">Folder</label><select class="in" id="nfolder"></select></div><div><span class="l">Label colour</span><div class="colors" id="ncolors"></div></div></div>
     <div><span class="l">Voice note</span><div class="rec" id="nrec"></div><p class="hint" id="nrechint"></p></div>
+    <div><span class="l">Connected</span><div class="meta" id="nlinks"></div></div>
     <div class="row2"><button type="button" class="btn sec2" id="nalarm">Set alarm for this note</button><button type="button" class="btn pri" id="nsave">Save</button></div>
     <p class="hint" id="nmeta" style="margin:0"></p>
   </div>
@@ -504,7 +513,7 @@ setSkin(s==='pop'?'pop':'soft')})();
     <div><span class="l">Repeat</span><div class="days" id="adays"></div><p class="hint" id="arep"></p></div>
     <div><label class="l" for="alabel">Label</label><input class="in" id="alabel" maxlength="60" placeholder="Wake up, Gym, Take medication…"></div>
     <div><label class="l" for="anote">Show a note when it rings</label><select class="in" id="anote"></select>
-      <label class="sw"><input type="checkbox" id="aread"> Read the note aloud if there is no voice note</label></div>
+      <label class="sw"><input type="checkbox" id="aread"> Read the note aloud if there is no voice note</label><p class="hint" id="aitem" hidden style="margin:6px 0 0"></p></div>
 
     <div class="panel">
       <h3>Ringtone</h3>
@@ -549,6 +558,7 @@ setSkin(s==='pop'?'pop':'soft')})();
   <div class="wave" aria-hidden="true"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
   <div class="nt" id="onote"></div>
   <div class="btns">
+    <button class="btn" id="oopen" hidden>Open note</button>
     <button class="btn sec2" id="osnz">Snooze</button>
     <button class="btn pri" id="ostop">Stop</button>
   </div>

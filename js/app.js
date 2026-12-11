@@ -3,6 +3,8 @@ let tab='home';
 function show(v){for(const k of['home','folder','note','alarms','alarm'])$('v-'+k).classList.toggle('on',k===v);
   if(v==='home'||v==='alarms'){tab=v;$('t-home').setAttribute('aria-current',v==='home');$('t-alarms').setAttribute('aria-current',v==='alarms')}
   const list=v==='home'||v==='alarms'||v==='folder';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':'New note');scrollTo(0,0)}
+/* re-draw whatever is on screen after a change that may touch several modules */
+function refresh(){if($('v-home').classList.contains('on'))renderHome();if($('v-folder').classList.contains('on'))renderFolder();if($('v-alarms').classList.contains('on'))renderAlarms();if($('v-note').classList.contains('on'))noteLinksUI()}
 $('t-home').onclick=()=>{show('home');renderHome()};$('t-alarms').onclick=()=>{show('alarms');renderAlarms()};
 $('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm();if($('v-home').classList.contains('on'))curF='';openNote()};
 
@@ -16,4 +18,4 @@ $('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm
     {id:uid(),created:t-2,updated:t-120e3,title:'App idea',body:'Floating home screen, quick alarm with my own song.',pinned:false,color:'',audio:null,folder:''}];
    S.alarms=[{id:uid(),...defAlarm(),time:'07:00',days:[1,2,3,4,5],label:'Wake up',noteId:S.notes[1].id,on:false,snoozeAt:null,lastKey:''}];save()}
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(checkMail,5000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if(tab==='alarms'&&$('v-alarms').classList.contains('on'))renderAlarms()},30000);check()})();
+  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(checkMail,5000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if($('v-alarms').classList.contains('on'))renderAlarms();if($('v-home').classList.contains('on')&&!hq)renderToday()},30000);check()})();
