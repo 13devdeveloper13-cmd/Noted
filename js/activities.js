@@ -28,10 +28,13 @@ function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
   else $('hres').innerHTML='';
-  $('folders').innerHTML=bubble('','Drafts','#8b6cf6',0)+S.folders.filter(f=>!f.parent).map((f,i)=>bubble(f.id,f.name,f.color,i+1)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Activity</small></button>';
+  const recent=[...S.notes].sort((a,b)=>b.updated-a.updated).slice(0,3);
+  $('hrecent').innerHTML=recent.length?'<div class="sec"><h2>Recent notes</h2></div>'+recent.map(noteHTML).join('')+'<div class="sec"><h2>Activities</h2></div>':'';
+  const acts=[{id:'',name:'Drafts',color:'#8b6cf6'},...S.folders.filter(f=>!f.parent)].map(f=>({f,t:Links.touched(f.id)})).sort((a,b)=>b.t-a.t);
+  $('folders').innerHTML=acts.map(({f},i)=>bubble(f.id,f.name,f.color,i)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Activity</small></button>';
   const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. What matters today?';
   const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds';
-  renderToday();renderMo()}
+  renderMo()}
 $('hsearch').onclick=()=>{const b=$('hsbox');b.hidden=!b.hidden;if(!b.hidden)$('hq').focus();else{$('hq').value='';hq='';renderHome()}};
 $('mo').onclick=()=>toast($('mot').textContent+' today · '+$('mos').textContent+' streak');
 function skinUI(){document.querySelectorAll('#skin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===document.documentElement.dataset.skin))}
@@ -41,6 +44,7 @@ $('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$
 $('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
 $('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
 $('hres').addEventListener('click',e=>listClick(e,renderHome));
+$('hrecent').addEventListener('click',e=>listClick(e,renderHome));
 const fObj=id=>S.folders.find(f=>f.id===id);
 function path(id){const out=[];let f=fObj(id),g=0;while(f&&f.parent&&g++<20){f=fObj(f.parent);if(f)out.unshift(f.name)}return out}
 function openFolder(id){curF=id;kindF='';query='';tagF='';$('q').value='';show('folder');renderFolder()}
@@ -53,9 +57,6 @@ function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav');if(f&&f.pic){
   $('fsubs').innerHTML=id?kids(id).map((k,i)=>bubble(k.id,k.name,k.color,i,true)).join(''):'';
   const has=Links.itemsIn(id);kindsUI(has);const k=kindF,see=x=>!k||k===x;
   $('fsubs').hidden=!!k;
-  const rems=id&&see('alarms')?has.alarms:[];
-  $('frems').innerHTML=rems.length?'<div class="sec"><h2>Reminders</h2></div>'+rems.map(a=>{const n=Links.note(a.noteId),lk=a.item?'☐ '+a.item:n?'Opens '+(n.title||'note'):'';
-    return '<div class="card rw" data-al="'+esc(a.id)+'"><span class="tm2">'+esc(fmtT(a.time))+'</span><span class="tx"><b>'+esc(a.label||'Reminder')+'</b><small>'+esc([repText(a.days)+(a.on?'':' · off'),lk].filter(Boolean).join(' · '))+'</small></span></div>'}).join(''):'';
   const docs=id&&see('docs')?has.docs.sort((a,b)=>b.added-a.added):[];
   $('fdocs').innerHTML=docs.length?'<div class="sec"><h2>Documents</h2><span>'+docs.length+'</span></div>'+docs.map(d=>'<div class="card rw" data-doc="'+esc(d.id)+'"><span class="ic2">'+(thumbs[d.id]?'<img alt="" src="'+thumbs[d.id]+'">':ICDOC)+'</span><span class="tx"><b>'+esc(d.name)+'</b><small>'+esc(fmtSize(d.size))+' · '+esc(ago(d.added))+'</small></span><button class="mini warn" data-ddel="'+esc(d.id)+'">Remove</button></div>').join(''):'';
   const ms=id&&see('emails')?has.emails.sort((a,b)=>(a.status==='sent')-(b.status==='sent')||a.at-b.at):[];
@@ -64,7 +65,7 @@ function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav');if(f&&f.pic){
   docs.forEach(thumb);renderNotes()}
 /* filter an activity by kind: everything it holds, or only its notes, checklists, voice notes, alarms, emails or documents */
 let kindF='';
-const KINDS=[['notes','Notes'],['checklists','Checklists'],['voice','Voice'],['alarms','Alarms'],['emails','Emails'],['docs','Documents']];
+const KINDS=[['notes','Notes'],['checklists','Checklists'],['voice','Voice'],['emails','Emails'],['docs','Documents']];
 function kindsUI(has){const ks=KINDS.filter(([k])=>has[k].length);if(kindF&&!ks.some(([k])=>k===kindF))kindF='';
   $('fkinds').innerHTML=curF&&ks.length>1?['<button data-k="" aria-pressed="'+(!kindF)+'">All</button>',...ks.map(([k,n])=>'<button data-k="'+k+'" aria-pressed="'+(k===kindF)+'">'+n+' '+has[k].length+'</button>')].join(''):''}
 $('fkinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;renderFolder()}});
@@ -72,7 +73,6 @@ $('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFo
 $('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
 $('fsub').onclick=()=>openSheet(null,curF);
 $('frem').onclick=()=>openAlarm(null,null,curF);
-$('frems').addEventListener('click',e=>{const r=e.target.closest('[data-al]');if(!r)return;const a=S.alarms.find(x=>x.id===r.dataset.al);if(a)openAlarm(a)});
 const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
 $('fdoc').onclick=()=>docIn.click();
 docIn.addEventListener('change',async()=>{const fs=[...docIn.files];docIn.value='';for(const f of fs){const bid='d'+uid();await aSet(bid,f);S.docs.push({id:'x'+uid(),folder:curF,name:f.name,type:f.type||'',size:f.size,blob:bid,added:Date.now()})}save();renderFolder();if(fs.length)toast(fs.length===1?'Document added':fs.length+' documents added')});
@@ -98,7 +98,7 @@ function openSheet(f,parent){shF=f||null;shParent=parent||'';shPic=f?.pic||'';sh
 const closeSheet=()=>$('sheet').classList.remove('on');
 $('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
-  if(shF){shF.name=name;shF.color=shCol;shF.pic=shPic;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+  if(shF){shF.updated=Date.now();shF.name=name;shF.color=shCol;shF.pic=shPic;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
 $('shd').onclick=()=>{const f=shF;if(!f)return;const up=f.parent||'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id);
   mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up||'');mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();
   if(up)openFolder(up);else{show('home');renderHome()}

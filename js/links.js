@@ -7,6 +7,7 @@
    - note.folder, doc.folder, alarm.folder, email.folder   the activity it belongs to
    - alarm.noteId, email.noteId                            the note it opens
    - alarm.item                                            the checklist line it reminds you of
+   Reminders are shown only on their checklist item / note, and in Alarms grouped by activity.
    An alarm or email with no folder of its own belongs to its note's activity. */
 const Links={
   note:id=>id?S.notes.find(n=>n.id===id)||null:null,
@@ -42,16 +43,10 @@ const Links={
       docs:S.docs.filter(d=>fam.includes(d.folder||'')),
       subs:id?S.folders.filter(f=>f.parent===id):[]}},
 
-  /* everything due today, across all activities, sorted by time.
-     kinds: alarm (incl. checklist reminders), email, list (notes tagged #today) */
-  today(now=Date.now()){const d0=new Date(now);d0.setHours(0,0,0,0);const start=d0.getTime(),end=start+864e5,dow=d0.getDay(),out=[];
-    for(const a of S.alarms){if(!a.on)continue;
-      const[h,m]=a.time.split(':').map(Number),at=start+(h*60+m)*6e4;
-      const nx=nextAt(a,now);
-      if(nx&&nx<end)out.push({kind:'alarm',at:nx,a,past:false});
-      else if(a.days.length&&a.days.includes(dow)&&at<=now)out.push({kind:'alarm',at,a,past:true})}
-    for(const m of S.emails){if(m.status==='sent'||m.at>=end)continue;out.push({kind:'email',at:m.at,m,past:m.at<=now})}
-    for(const n of S.notes){if(!/(^|\s)#today\b/i.test(n.body))continue;const cl=Links.checklist(n);
-      out.push({kind:'list',at:end-1,n,left:cl.filter(x=>!x.done).length,total:cl.length})}
-    return out.sort((x,y)=>x.at-y.at)}
+  /* when anything in an activity (or its sub-activities) last changed */
+  touched(id){const fam=Links.family(id),f=Links.activity(id);let t=f?(f.updated||f.created||0):0;
+    S.notes.forEach(n=>{if(fam.includes(Links.activityOf(n)))t=Math.max(t,n.updated||0)});
+    S.docs.forEach(d=>{if(fam.includes(d.folder||''))t=Math.max(t,d.added||0)});
+    [...S.alarms,...S.emails].forEach(x=>{if(fam.includes(Links.activityOf(x)))t=Math.max(t,x.updated||0)});
+    return t}
 };

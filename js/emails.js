@@ -12,7 +12,7 @@ $('maddok').onclick=()=>{const addr=$('maddr').value.trim();if(!/^[^@\s]+@[^@\s]
   const a={id:'acc'+uid(),provider:$('mprov').value,address:addr};S.accounts.push(a);save();accOpts(a.id);$('maddr').value='';toast(a.provider+' account added')};
 $('mx').onclick=()=>$('msheet').classList.remove('on');$('msheet').addEventListener('click',e=>{if(e.target.id==='msheet')$('msheet').classList.remove('on')});
 $('ms').onclick=()=>{const acc=$('macc').value;if(acc==='+'||!acc){toast('Add the account you send from first');return}const at=parseLoc($('mat').value);if(!at){toast('Pick when to send it');return}
-  const m=curM||{id:'m'+uid(),folder:mPre?mPre.folder||'':curF,noteId:mPre?.noteId||'',status:'planned'};Object.assign(m,{account:acc,to:$('mto').value.trim(),subject:$('msub').value.trim(),body:$('mbody').value,at});if(at>Date.now())m.status='planned';
+  const m=curM||{id:'m'+uid(),folder:mPre?mPre.folder||'':curF,noteId:mPre?.noteId||'',status:'planned'};Object.assign(m,{updated:Date.now(),account:acc,to:$('mto').value.trim(),subject:$('msub').value.trim(),body:$('mbody').value,at});if(at>Date.now())m.status='planned';
   if(!curM)S.emails.push(m);save();$('msheet').classList.remove('on');refresh();toast('Email planned for '+new Date(at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))};
 $('mdel').onclick=()=>{const m=curM;if(!m)return;const i=S.emails.indexOf(m);S.emails.splice(i,1);save();$('msheet').classList.remove('on');refresh();toast('Planned email deleted',()=>{S.emails.splice(i,0,m);save();refresh()})};
 $('fmail').onclick=()=>openMail();
