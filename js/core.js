@@ -19,7 +19,8 @@ const aGet=id=>idb?tx('audio','readonly',s=>s.get(id)):Promise.resolve(mem['a_'+
 const aSet=(id,b)=>idb?tx('audio','readwrite',s=>s.put(b,id)):(mem['a_'+id]=b,Promise.resolve());
 const aDel=id=>idb?tx('audio','readwrite',s=>s.delete(id)):(delete mem['a_'+id],Promise.resolve());
 let S={notes:[],alarms:[],folders:[],docs:[],emails:[],accounts:[],log:{},goal:5};
-const save=()=>kvSet('app2',S);
+/* onSave: the Android app hooks in here to keep the phone's alarm schedule in step */
+const save=()=>{const p=kvSet('app2',S);if(window.onSave)onSave();return p};
 
 /* ---------- toast with undo ---------- */
 let undoFn=null;

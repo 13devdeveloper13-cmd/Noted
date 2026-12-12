@@ -1,0 +1,6 @@
+{
+  "appId": "app.noted.phone",
+  "appName": "Noted.",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
