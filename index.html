@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="soft">
+<html lang="en" data-skin="mix">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -404,15 +404,90 @@ nav button[aria-current=true] svg{filter:none;width:34px;height:34px;padding:7px
 .banner{background:var(--accs)}
 @media(prefers-reduced-motion:reduce){.today .tbar i{transition:none}}
 </style>
+<style id="theme-mix" class="skin-mix" media="not all">
+/* THEME MODULE: "Mix". Soft's calm layout and spacing, with Pop's comic personality turned down:
+   Lilita One for titles and times, thin ink outlines (1.5px), small faint offset shadows, warm paper ground,
+   muted coral action with peach and lavender support. Loads on top of the Soft block. */
+:root{color-scheme:light dark;font-synthesis:none;
+--bg:light-dark(#fffaf4,#16132a);--card:light-dark(#ffffff,#211d37);--ink:light-dark(#26223b,#f2effa);--soft:light-dark(#79738d,#a39eba);
+--line:light-dark(#ede3d7,#332d4d);--well:light-dark(#fbf1e5,#1c1830);
+--acc:light-dark(#e8685c,#ff8b7f);--accd:light-dark(#c9524a,#e8685c);--accs:light-dark(#fdebe7,#3a2430);--on:#fff;
+--cy:light-dark(#7a8cf0,#98a7ff);--gold:light-dark(#f2a541,#ffc266);--ok:light-dark(#2e9e6e,#5fcf9b);--hot:#f08a7e;--warn:light-dark(#d6455d,#ff8197);
+--stroke:light-dark(rgba(38,34,59,.78),rgba(236,230,255,.28));--ss:light-dark(rgba(38,34,59,.16),rgba(0,0,0,.5));
+--hud:"Lilita One",system-ui,sans-serif;--body:Inter,system-ui,-apple-system,sans-serif;
+--g:linear-gradient(100deg,#ec6f60 0%,#f59a72 100%);--nav:light-dark(#ffffff,#211d37);
+--sh:0 0 0 transparent}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{background:radial-gradient(60% 30% at 0% 0%,light-dark(rgba(255,196,160,.22),rgba(120,90,255,.12)),transparent 70%),radial-gradient(55% 28% at 100% 14%,light-dark(rgba(190,170,255,.18),rgba(255,120,140,.08)),transparent 70%),var(--bg);background-attachment:fixed;font-family:var(--body)}
+/* comic type, calm weight: Lilita One has one weight, so no faux bold */
+h1,h2,.ttl,.top h1,.sec h2,.today b,.qbtn b,.qa h2,.cloud .bub b,.cnt2 em,.ov .lbl,.empty h2,.panel h3,.info h3{font-family:var(--hud);font-weight:400;letter-spacing:.005em}
+.top h1{font-size:34px}.top h1 .dot2{background:none;color:var(--acc)}
+.sec h2{font-size:18px}
+.today b,.qbtn b{font-size:20px}
+.a .tm,.rw .tm2,.big-time,.ov .now,.qa input[type=time]{font-family:var(--hud)!important;font-weight:400!important;letter-spacing:.01em}
+/* thin ink outlines with a faint offset shadow, instead of Pop's thick black ones */
+.card,.today,.qbtn,.n{background:var(--card);border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--ss)}
+.banner{background:var(--accs)}
+.n::before{display:none}
+.ib,.edtop .ib,.fhead .ib{border:1.5px solid var(--stroke);background:var(--card)}
+.btn{border:1.5px solid var(--stroke);background:var(--card);box-shadow:2px 2px 0 var(--ss)}
+.btn.pri,.fab{background:var(--acc);border:1.5px solid var(--stroke);color:#fff;box-shadow:2px 3px 0 var(--ss)}
+.btn:active,.fab:active,.qbtn:active,.cloud .bub:active{transform:translate(1px,2px)!important;box-shadow:0 0 0 transparent}
+.in,.big-time{border:1.5px solid color-mix(in srgb,var(--stroke) 55%,transparent);background:var(--card)}
+.in:focus{border-color:var(--stroke);box-shadow:0 0 0 3px var(--accs)}
+.seg button,.tags button,.days button{border:1.5px solid color-mix(in srgb,var(--stroke) 45%,transparent);background:var(--card)}
+.seg button[aria-pressed=true],.tags button[aria-pressed=true],.days button[aria-pressed=true]{background:var(--accs);border:1.5px solid var(--stroke);color:var(--ink);box-shadow:1.5px 2px 0 var(--ss)}
+.pill{border:1.5px solid color-mix(in srgb,var(--stroke) 45%,transparent);background:var(--card)}
+.chip{background:var(--well)}
+.tg input{background:var(--line);border:1.5px solid var(--stroke)}.tg input::after{border:1.5px solid var(--stroke);box-shadow:none}.tg input:checked{background:var(--ok)}
+.cl input{border:1.5px solid var(--stroke);border-radius:7px}.cl input:checked{background:var(--ok);border-color:var(--stroke)}
+/* today: a striped bar in coral */
+.today .tbar{background:var(--well);border:1.5px solid color-mix(in srgb,var(--stroke) 40%,transparent);height:14px}
+.today .tbar i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 4px,transparent 4px 8px),var(--g)}
+/* quick alarm card */
+.qbtn .qi{background:var(--accs);color:var(--acc);border:1.5px solid var(--stroke)}
+.qbtn .go{background:var(--acc);border:1.5px solid var(--stroke);color:#fff;font:400 17px var(--hud);box-shadow:2px 2px 0 var(--ss)}
+/* activities: pastel rows, outlined, icon tile outlined too */
+.cloud .bub{border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--ss);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.cloud .bub:not(.add)::before{box-shadow:none;border:1.5px solid var(--stroke);background:color-mix(in srgb,var(--c) 30%,var(--card))}
+.cloud .bub.pic::before{background:var(--img) center/cover}
+.cloud .bub b{font:400 19px/1.2 var(--hud);letter-spacing:.005em}
+.cnt2 em{background:var(--card);border:1.5px solid var(--stroke);font:400 15px var(--hud)}
+.cloud .bub.add{border:1.5px dashed color-mix(in srgb,var(--stroke) 50%,transparent);box-shadow:none;background:transparent}
+.cloud .ping{border-color:var(--card)}
+/* alarms */
+.a:not(.off) .tm{color:var(--ink);text-shadow:1.5px 1.5px 0 color-mix(in srgb,var(--acc) 35%,transparent)}
+.rw .tm2{color:var(--acc)}
+/* quick alarm sheet */
+.sheet .card,.sheet .card.qa{background:var(--bg);border:1.5px solid var(--stroke);border-bottom:0;box-shadow:none}
+.qa input[type=time]{background:var(--card)!important;border:1.5px solid var(--stroke)!important}
+.qa .btn.pri{background:var(--acc);border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--ss)}
+.qa .seg button{background:var(--card);border:1.5px solid color-mix(in srgb,var(--stroke) 45%,transparent)}
+.qa .seg button[aria-pressed=true]{background:var(--accs);border:1.5px solid var(--stroke)}
+/* ringing: calm warm glow, coral time with a light ink echo */
+.ov{background:radial-gradient(55% 32% at 50% 30%,light-dark(rgba(245,154,114,.26),rgba(236,111,96,.2)),transparent 70%),linear-gradient(light-dark(#fffaf4,#16132a),light-dark(#fdf0e6,#1e1830))}
+.ov .now{background:none;color:var(--acc);-webkit-text-fill-color:currentColor;text-shadow:3px 3px 0 var(--ss)}
+.ov::before{background:conic-gradient(from 20deg,#ec6f60,#f59a72,#f6c58a,#b9a6f5,#ec6f60);opacity:.55}
+.ov .btns .btn{background:var(--card);border:1.5px solid var(--stroke)}
+.ov .btns .btn.pri{background:var(--acc);color:#fff;border:1.5px solid var(--stroke)}
+/* tab bar: a light outlined pill, coral for the current tab */
+nav{background:var(--nav);border:1.5px solid var(--stroke);box-shadow:2px 3px 0 var(--ss)}
+nav button{color:var(--soft)}
+nav button[aria-current=true]{background:var(--accs);color:var(--ink)}
+nav button[aria-current=true] svg{background:var(--acc);border:1.5px solid var(--stroke)}
+.toast{background:var(--ink);color:var(--bg);border:1.5px solid var(--stroke)}.toast button{color:var(--bg)}
+</style>
 <script>
-/* Pick the look before first paint. Soft is the default; Pop is kept as an option. */
-(function(){var s;try{s=localStorage.getItem('noted-skin')}catch(e){}
-window.setSkin=function(k){k=k==='pop'?'pop':'soft';document.documentElement.dataset.skin=k;
+/* Pick the look before first paint. Mix (Soft layout + calm comic finish) is the default; Soft and Pop are kept as options. */
+(function(){var s;try{s=localStorage.getItem('noted-look')}catch(e){}
+var TC={mix:['#fffaf4','#16132a'],soft:['#ffffff','#130e22'],pop:['#fff6ee','#14122a']};
+window.setSkin=function(k){k=TC[k]?k:'mix';document.documentElement.dataset.skin=k;
  document.querySelectorAll('style.skin-pop').forEach(function(el){el.media=k==='pop'?'all':'not all'});
- document.querySelectorAll('style.skin-soft').forEach(function(el){el.media=k==='soft'?'all':'not all'});
- var m=document.querySelectorAll('meta[name=theme-color]');if(m.length>1){m[0].content=k==='pop'?'#fff6ee':'#ffffff';m[1].content=k==='pop'?'#14122a':'#130e22'}
- try{localStorage.setItem('noted-skin',k)}catch(e){}};
-setSkin(s==='pop'?'pop':'soft')})();
+ document.querySelectorAll('style.skin-soft').forEach(function(el){el.media=k!=='pop'?'all':'not all'});
+ document.querySelectorAll('style.skin-mix').forEach(function(el){el.media=k==='mix'?'all':'not all'});
+ var m=document.querySelectorAll('meta[name=theme-color]');if(m.length>1){m[0].content=TC[k][0];m[1].content=TC[k][1]}
+ try{localStorage.setItem('noted-look',k)}catch(e){}};
+setSkin(s)})();
 </script>
 </head>
 <body>
@@ -490,7 +565,7 @@ setSkin(s==='pop'?'pop':'soft')})();
   <div id="alist"></div>
   <div class="card info">
     <h3>Look</h3>
-    <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="soft">Soft</button><button type="button" data-k="pop">Pop</button></div>
+    <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="mix">Mix</button><button type="button" data-k="soft">Soft</button><button type="button" data-k="pop">Pop</button></div>
     <h3>Good to know</h3>
     <ul>
       <li>This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
