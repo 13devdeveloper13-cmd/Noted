@@ -1,0 +1,108 @@
+# Builds the Android app online and publishes the APK, so Noted. can be installed on a phone
+# without any tools on a computer. Every push to main makes a new build; the newest one is always at
+# https://github.com/13devdeveloper13-cmd/noted/releases/latest/download/noted.apk
+name: Android app
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_SECRET_KEY: ${{ secrets.NOTED_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      - name: Copy the web app into the Android project
+        run: |
+          node scripts/copy-web.js
+          npx cap sync android
+
+      # The signing key never goes in the repo. If the NOTED_KEYSTORE_B64 secret (and its passwords) are set,
+      # that key is used. Otherwise a key is made on the first build and kept in this repo's private Actions
+      # cache, so later builds install as updates over the app already on the phone.
+      - name: Signing key from secrets
+        if: env.HAS_SECRET_KEY == 'true'
+        env:
+          KS_B64: ${{ secrets.NOTED_KEYSTORE_B64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sign"
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/sign/noted.jks"
+          echo "NOTED_KEYSTORE=$RUNNER_TEMP/sign/noted.jks" >> "$GITHUB_ENV"
+          echo "NOTED_KEYSTORE_PASSWORD=${{ secrets.NOTED_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "NOTED_KEY_ALIAS=${{ secrets.NOTED_KEY_ALIAS }}" >> "$GITHUB_ENV"
+          echo "NOTED_KEY_PASSWORD=${{ secrets.NOTED_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Signing key from cache
+        if: ${{ env.NOTED_KEYSTORE == '' }}
+        id: keycache
+        uses: actions/cache@v4
+        with:
+          path: ~/.noted-signing
+          key: noted-signing-key-v1
+
+      - name: Make or load the cached signing key
+        if: ${{ env.NOTED_KEYSTORE == '' }}
+        run: |
+          D=~/.noted-signing
+          if [ ! -f "$D/noted.jks" ]; then
+            mkdir -p "$D"
+            openssl rand -hex 24 > "$D/pass"
+            keytool -genkeypair -keystore "$D/noted.jks" -alias noted -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$(cat $D/pass)" -keypass "$(cat $D/pass)" -dname "CN=Noted"
+          fi
+          echo "NOTED_KEYSTORE=$D/noted.jks" >> "$GITHUB_ENV"
+          echo "NOTED_KEYSTORE_PASSWORD=$(cat $D/pass)" >> "$GITHUB_ENV"
+          echo "NOTED_KEY_ALIAS=noted" >> "$GITHUB_ENV"
+          echo "NOTED_KEY_PASSWORD=$(cat $D/pass)" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/noted.apk"
+
+      - name: Keep the APK with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: noted-apk
+          path: noted.apk
+
+      - name: Publish as the latest download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          MSG="$(git log -1 --pretty=%s)"
+          gh release create "$TAG" noted.apk --latest \
+            --title "Noted. test build ${{ github.run_number }}" \
+            --notes "What changed: $MSG
+
+          Install on your phone: open https://github.com/${{ github.repository }}/releases/latest/download/noted.apk and tap the file."
