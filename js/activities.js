@@ -65,7 +65,6 @@ function kindsUI(has){const ks=KINDS.filter(([k])=>has[k].length);if(kindF&&!ks.
 $('fkinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;renderFolder()}});
 $('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFolder(f.parent);else{show('home');renderHome()}};
 $('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
-$('fsub').onclick=()=>openSheet(null,curF);
 $('frem').onclick=()=>openAlarm(null,null,curF);
 const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
 $('fdoc').onclick=()=>docIn.click();
@@ -127,5 +126,5 @@ holdToEdit($('folders'));holdToEdit($('fsubs'));
 const closeAdd=()=>$('addsheet').classList.remove('on');
 function openAdd(){$('adt').textContent='Add to '+fName(curF);$('addsheet').classList.add('on')}
 $('adx').onclick=closeAdd;$('addsheet').addEventListener('click',e=>{if(e.target.id==='addsheet')return closeAdd();const b=e.target.closest('[data-add]');if(!b)return;closeAdd();
-  ({note:()=>openNote(),folder:()=>openSheet(null,curF),doc:()=>docIn.click(),rem:()=>openAlarm(null,null,curF),mail:()=>openMail()})[b.dataset.add]()});
+  ({note:()=>openNote(),doc:()=>docIn.click(),rem:()=>openAlarm(null,null,curF),mail:()=>openMail()})[b.dataset.add]()});
 $('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};
