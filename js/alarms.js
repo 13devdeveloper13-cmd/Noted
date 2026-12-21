@@ -10,7 +10,7 @@ $('qat').addEventListener('input',()=>{document.querySelectorAll('#qaq button').
 bindRing('qas','qafile',()=>QA,false);
 $('qago').onclick=()=>{ac();const at=qaWhen(),d=new Date(at);stopRing();
   const a={id:uid(),...defAlarm(),time:pad(d.getHours())+':'+pad(d.getMinutes()),days:[],label:'Quick alarm',mix:{},ring:JSON.parse(JSON.stringify(QA.ring)),fade:0,vrep:0,quick:true,on:true,snoozeAt:null,lastKey:''};
-  S.alarms.push(a);save();renderAlarms();$('qsheet').classList.remove('on');renderHome();toast('Quick alarm set for '+fmtT(a.time)+', '+inTxt(at));burst($('qopen'))};
+  S.alarms.push(a);save();renderAlarms();$('qsheet').classList.remove('on');toast('Quick alarm set for '+fmtT(a.time)+', '+inTxt(at));burst($('qopen'))};
 
 /* ---------- alarms ---------- */
 const DORDER=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -31,7 +31,7 @@ function renderAlarms(){const groups=new Map();
   $('alist').innerHTML=S.alarms.length?keys.map(k=>'<div class="sec"><h2>'+esc(k?[...path(k),fName(k)].join(' › '):'Other alarms')+'</h2><span>'+groups.get(k).length+'</span></div>'+groups.get(k).map(alarmCard).join('')).join('')
    :'<div class="card empty"><h2>No alarms</h2><p>Tap + to set one. Mix a background sound with your own voice note.</p></div>';
   const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];
-  $('nextsub').textContent=nx?'Next alarm '+inTxt(nx):'No alarms on'}
+  $('nextsub').textContent=nx?'Next alarm '+inTxt(nx):'No alarms on';$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds'}
 $('alist').addEventListener('click',e=>{const card=e.target.closest('[data-id]');if(!card)return;const a=S.alarms.find(x=>x.id===card.dataset.id);if(!a)return;
   if(e.target.matches('[data-tg]')){a.on=e.target.checked;a.snoozeAt=null;save();renderAlarms();if(a.on)toast('Alarm set for '+inTxt(nextAt(a)));return}
   if(e.target.closest('.tg'))return;openAlarm(a)});

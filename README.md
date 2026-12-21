@@ -4,8 +4,8 @@ A focused productivity app for your phone, with a light game feel.
 
 - **Activities:** every folder is an activity, with its own picture from your device. It can hold notes, sub-folders, documents (any file), its own reminders and planned emails.
 - **Planned emails:** several accounts and providers; at the planned time Noted. opens the email ready to send in Gmail, Outlook, Yahoo or your mail app. See [EMAIL_PLAN.md](EMAIL_PLAN.md) for the real inbox.
-- **Home:** calm and simple: one big quick-alarm bubble and floating folder bubbles (Drafts + your folders).
-- **Quick alarm:** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.
+- **Home:** activities only: Drafts plus your own activity folders, and a search button. The app starts empty, with no sample data.
+- **Quick alarm (Alarms tab):** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.
 - **Smart notes:** search, pin, colour labels, #tags, checklists, voice notes, copy, undo delete.
 - **Alarms with a sound mixer:** time and repeat days, a mix of background sounds (chime, rain, lo-fi, cinematic, ambient, birds), plus your own recorded voice note with its own volume, delay and repeat. Fade-in, snooze and vibration.
 - **Calendar:** a month view in the main menu with everything that has a date: alarms, planned emails, and notes or checklist lines that mention a date ("24/12", "Dec 24", "2026-12-24", "tomorrow"). Lines that say deadline, due, by or before show as deadlines. Tap a day to see its list, tap an item to open it, + writes a note for that day.
