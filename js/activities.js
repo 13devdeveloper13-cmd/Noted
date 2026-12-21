@@ -65,7 +65,6 @@ function kindsUI(has){const ks=KINDS.filter(([k])=>has[k].length);if(kindF&&!ks.
 $('fkinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;renderFolder()}});
 $('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFolder(f.parent);else{show('home');renderHome()}};
 $('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
-$('fsub').onclick=()=>openSheet(null,curF);
 $('frem').onclick=()=>openAlarm(null,null,curF);
 const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
 $('fdoc').onclick=()=>docIn.click();
@@ -107,8 +106,39 @@ const closeSheet=()=>$('sheet').classList.remove('on');
 $('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
   if(shF){shF.updated=Date.now();shF.name=name;shF.color=shCol;shF.pic=shPic;shF.icon=shIco;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,icon:shIco,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
-$('shd').onclick=()=>{const f=shF;if(!f)return;const up=f.parent||'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id);
-  mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up||'');mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();closeSheet();
-  if(up)openFolder(up);else{show('home');renderHome()}
-  toast('Folder deleted. Its content moved '+(up?'up':'to Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);save();renderHome()})};
+/* delete a folder: either with everything in it, or keep its content by moving it one level up (or to Drafts) */
+let delF=null;
+const closeDel=()=>$('delsheet').classList.remove('on');
+$('shd').onclick=()=>{const f=shF;if(!f)return;delF=f;const h=Links.itemsIn(f.id,true),subs=Links.family(f.id).length-1;
+  const parts=[[h.notes.length,'note'],[subs,'subfolder'],[h.docs.length,'document'],[h.alarms.length,'reminder'],[h.emails.length,'planned email']].filter(([n])=>n).map(([n,w])=>n+' '+w+(n===1?'':'s'));
+  $('dst').textContent='Delete "'+f.name+'"?';
+  $('dsi').textContent=parts.length?'It holds '+parts.join(', ')+'. You can undo for a few seconds.':'This folder is empty.';
+  $('dskeep').hidden=!parts.length;$('dskeep').textContent='Delete folder, move its content to '+(f.parent&&fObj(f.parent)?fName(f.parent):'Drafts');
+  $('dsall').textContent=parts.length?'Delete folder and everything in it':'Delete folder';
+  closeSheet();$('delsheet').classList.add('on')};
+$('dsx').onclick=closeDel;$('delsheet').addEventListener('click',e=>{if(e.target.id==='delsheet')closeDel()});
+function afterDel(up){closeDel();if($('v-folder').classList.contains('on')&&!fObj(curF)){if(up&&fObj(up))openFolder(up);else{show('home');renderHome()}}else refresh()}
+$('dskeep').onclick=()=>{const f=delF;if(!f)return;const up=f.parent&&fObj(f.parent)?f.parent:'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id),me=S.emails.filter(m=>m.folder===f.id);
+  mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up);mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);me.forEach(m=>m.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();afterDel(up);
+  toast('Folder deleted. Its content moved to '+(up?fName(up):'Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);me.forEach(m=>m.folder=f.id);save();refresh()})};
+$('dsall').onclick=()=>{const f=delF;if(!f)return;const up=f.parent;const fam=Links.family(f.id),inFam=x=>fam.includes(Links.activityOf(x));
+  const before={folders:S.folders,notes:S.notes,docs:S.docs,alarms:S.alarms,emails:S.emails};
+  const gone={notes:S.notes.filter(inFam),docs:S.docs.filter(d=>fam.includes(d.folder||'')),alarms:S.alarms.filter(inFam),emails:S.emails.filter(inFam)};
+  const goneN=new Set(gone.notes.map(n=>n.id));gone.alarms.push(...S.alarms.filter(a=>goneN.has(a.noteId)&&!gone.alarms.includes(a)));gone.emails.push(...S.emails.filter(m=>goneN.has(m.noteId)&&!gone.emails.includes(m)));
+  S.folders=S.folders.filter(x=>!fam.includes(x.id));for(const k of['notes','docs','alarms','emails'])S[k]=S[k].filter(x=>!gone[k].includes(x));
+  save();afterDel(up);let undone=false;
+  toast('Folder and its content deleted',()=>{undone=true;Object.assign(S,before);save();refresh()});
+  setTimeout(()=>{if(undone)return;gone.docs.forEach(d=>aDel(d.blob));gone.notes.forEach(n=>n.audio&&aDel(n.audio));gone.alarms.forEach(a=>a.voice&&aDel(a.voice))},6000)};
+/* press and hold a folder bubble to edit or delete it */
+function holdToEdit(box){let t=null,held=false;
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');held=false;if(!b||!fObj(b.dataset.f))return;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(15);openSheet(fObj(b.dataset.f))},550)});
+  ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>box.addEventListener(ev,e=>{if(ev==='pointermove'&&Math.abs(e.movementX)+Math.abs(e.movementY)<6)return;clearTimeout(t)}));
+  box.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('[data-f]'))e.preventDefault()})}
+holdToEdit($('folders'));holdToEdit($('fsubs'));
+/* the + button inside a folder: choose what to add */
+const closeAdd=()=>$('addsheet').classList.remove('on');
+function openAdd(){$('adt').textContent='Add to '+fName(curF);$('addsheet').classList.add('on')}
+$('adx').onclick=closeAdd;$('addsheet').addEventListener('click',e=>{if(e.target.id==='addsheet')return closeAdd();const b=e.target.closest('[data-add]');if(!b)return;closeAdd();
+  ({note:()=>openNote(),doc:()=>docIn.click(),rem:()=>openAlarm(null,null,curF),mail:()=>openMail()})[b.dataset.add]()});
 $('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};

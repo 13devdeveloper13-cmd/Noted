@@ -26,7 +26,7 @@ function renderNotes(){const q=query.trim().toLowerCase(),k=curF?kindF:'',hideN=
   $('tags').innerHTML=all.length?['<button data-t="" aria-pressed="'+(!tagF)+'">All</button>',...all.map(t=>'<button data-t="'+esc(t)+'" aria-pressed="'+(t===tagF)+'">'+esc(t)+'</button>')].join(''):'';
   const list=base.filter(n=>(!tagF||tagsOf(n.body).includes(tagF))&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
   const pin=list.filter(n=>n.pinned),rest=list.filter(n=>!n.pinned);let h='';
-  if(hideN)h='';else if(!base.length)h='<div class="card empty"><h2>'+(curF?'This folder is empty':'No drafts')+'</h2><p>Tap + to write a note here. Add #tags, checklists and voice notes.</p></div>';
+  if(hideN)h='';else if(!base.length)h='<div class="card empty"><h2>'+(curF?'This folder is empty':'No drafts')+'</h2><p>'+(curF?'Tap + to add a note, document, reminder or email.':'Tap + to write a note here. Add #tags, checklists and voice notes.')+'</p></div>';
   else if(!list.length)h='<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>';
   if(pin.length)h+='<div class="sec"><h2>Pinned</h2></div>'+pin.map(noteHTML).join('');
   if(rest.length)h+=(pin.length?'<div class="sec"><h2>Notes</h2><span>'+rest.length+'</span></div>':'')+rest.map(noteHTML).join('');

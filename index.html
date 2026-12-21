@@ -244,9 +244,10 @@ nav svg{width:22px;height:22px}
 .bub.add svg{width:24px;height:24px}
 .bub:active{transform:scale(.94)}
 .crumb{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid var(--stroke,var(--line));border-radius:16px;padding:8px 4px;background:var(--card);font-weight:600;font-size:12px;min-height:58px;box-shadow:2px 3px 0 var(--stroke,transparent)}
-.pill svg{width:20px;height:20px}.pill:active{transform:translate(2px,3px);box-shadow:none}
+.pill svg{width:20px;height:20px}
+.addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.addgrid .pill{min-height:72px;font-size:13px}.addgrid .pill svg{width:24px;height:24px}.pill:active{transform:translate(2px,3px);box-shadow:none}
 .mini-cloud{justify-content:flex-start;gap:10px;padding:0 0 6px}.mini-cloud .bub{margin-top:0!important}
 .mini-cloud .bub b{font-size:14px}
 .rw{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:8px}
@@ -551,9 +552,9 @@ setSkin(s)})();
     <button class="ib" id="fback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="fav" id="fav" hidden></span>
     <div style="flex:1;min-width:0"><div class="crumb" id="fcrumb"></div><h1 id="fname">Drafts</h1></div>
-    <button class="ib" id="fedit" aria-label="Rename or delete folder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="ib" id="fedit" aria-label="Edit or delete folder" title="Edit or delete folder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
-  <div class="fbar" id="fbar"><button class="pill" id="fsub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Folder</button><button class="pill" id="fdoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Document</button><button class="pill" id="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Reminder</button><button class="pill" id="fmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button></div>
+  <div class="fbar" id="fbar"><button class="pill" id="fdoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Document</button><button class="pill" id="frem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Reminder</button><button class="pill" id="fmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button></div>
   <div class="tags" id="fkinds"></div>
   <div class="cloud mini-cloud" id="fsubs"></div>
   <div id="fmails"></div>
@@ -706,7 +707,28 @@ setSkin(s)})();
     </div>
     <div><span class="l">Colour</span><div class="colors" id="shc"></div></div>
     <div class="row2"><button class="btn" id="shx">Cancel</button><button class="btn pri" id="shs">Save</button></div>
-    <button class="btn" id="shd" style="color:var(--warn)">Delete folder (its content moves up)</button>
+    <button class="btn" id="shd" style="color:var(--warn)">Delete folder</button>
+  </div>
+</div>
+<div class="sheet" id="delsheet" role="dialog" aria-modal="true" aria-labelledby="dst">
+  <div class="card">
+    <h2 id="dst" style="font-size:19px">Delete folder?</h2>
+    <p class="hint" id="dsi"></p>
+    <button class="btn" id="dsall" style="color:var(--warn)">Delete folder and everything in it</button>
+    <button class="btn" id="dskeep">Delete folder, keep its content</button>
+    <button class="btn pri" id="dsx">Cancel</button>
+  </div>
+</div>
+<div class="sheet" id="addsheet" role="dialog" aria-modal="true" aria-labelledby="adt">
+  <div class="card">
+    <h2 id="adt" style="font-size:19px">Add to this folder</h2>
+    <div class="addgrid" id="adg">
+      <button class="pill" data-add="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Note</button>
+      <button class="pill" data-add="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Document</button>
+      <button class="pill" data-add="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Reminder</button>
+      <button class="pill" data-add="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
+    </div>
+    <button class="btn" id="adx">Cancel</button>
   </div>
 </div>
 <div class="sheet" id="pview" role="dialog" aria-modal="true" aria-label="Document preview"><div class="card" style="gap:10px"><strong id="pvname"></strong><div id="pvbody" style="max-height:60vh;overflow:auto;text-align:center"></div><div class="row2"><a class="btn" id="pvopen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Open</a><button class="btn pri" id="pvclose">Close</button></div></div></div>

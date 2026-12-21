@@ -3,11 +3,11 @@ let tab='home';
 const TABS=['home','calendar','alarms'];
 function show(v){for(const k of['home','folder','note','calendar','alarms','alarm'])$('v-'+k).classList.toggle('on',k===v);
   if(TABS.includes(v)){tab=v;TABS.forEach(k=>$('t-'+k).setAttribute('aria-current',k===v))}
-  const list=TABS.includes(v)||v==='folder';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':v==='calendar'?'New note on this day':'New note');scrollTo(0,0)}
+  const list=TABS.includes(v)||v==='folder';$('fab').hidden=!list;document.querySelector('nav').hidden=!list;$('fab').setAttribute('aria-label',v==='alarms'?'New alarm':v==='calendar'?'New note on this day':v==='folder'&&curF?'Add to this folder':'New note');scrollTo(0,0)}
 /* re-draw whatever is on screen after a change that may touch several modules */
 function refresh(){if($('v-home').classList.contains('on'))renderHome();if($('v-folder').classList.contains('on'))renderFolder();if($('v-alarms').classList.contains('on'))renderAlarms();if($('v-calendar').classList.contains('on'))renderCalendar();if($('v-note').classList.contains('on'))noteLinksUI()}
 $('t-home').onclick=()=>{show('home');renderHome()};$('t-alarms').onclick=()=>{show('alarms');renderAlarms()};$('t-calendar').onclick=()=>{show('calendar');renderCalendar()};
-$('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm();if($('v-calendar').classList.contains('on'))return calNewNote();if($('v-home').classList.contains('on'))curF='';openNote()};
+$('fab').onclick=()=>{if($('v-alarms').classList.contains('on'))return openAlarm();if($('v-calendar').classList.contains('on'))return calNewNote();if($('v-home').classList.contains('on'))curF='';else if($('v-folder').classList.contains('on')&&curF)return openAdd();openNote()};
 
 /* ---------- remove the sample data older versions added on first run, but only what the user never touched ---------- */
 const SEED_NOTES={'This week':'[x] Book dentist appointment\n[ ] Send invoice to client\n[ ] Renew gym membership\n#todo',
