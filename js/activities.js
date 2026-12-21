@@ -28,15 +28,10 @@ function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
   else $('hres').innerHTML='';
-  const recent=[...S.notes].sort((a,b)=>b.updated-a.updated).slice(0,3);
-  $('hrecent').innerHTML=recent.length?'<div class="sec"><h2>Recent notes</h2></div>'+recent.map(noteHTML).join('')+'<div class="sec"><h2>Activities</h2></div>':'';
   const acts=[{id:'',name:'Drafts',color:'#8b6cf6'},...S.folders.filter(f=>!f.parent)].map(f=>({f,t:Links.touched(f.id)})).sort((a,b)=>b.t-a.t);
   $('folders').innerHTML=acts.map(({f},i)=>bubble(f.id,f.name,f.color,i)).join('')+'<button class="bub add" data-f="+new" style="--s:84px" aria-label="New activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Activity</small></button>';
-  const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. What matters today?';
-  const nx=S.alarms.filter(a=>a.on).map(a=>nextAt(a)).filter(Boolean).sort((a,b)=>a-b)[0];$('qnext').textContent=nx?'Next: '+new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Set one in seconds';
-  renderMo()}
+  const h=new Date().getHours();$('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(S.folders.length?'. Pick an activity.':'. Tap + to add your first activity.')}
 $('hsearch').onclick=()=>{const b=$('hsbox');b.hidden=!b.hidden;if(!b.hidden)$('hq').focus();else{$('hq').value='';hq='';renderHome()}};
-$('mo').onclick=()=>toast($('mot').textContent+' today · '+$('mos').textContent+' streak');
 function skinUI(){document.querySelectorAll('#skin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===document.documentElement.dataset.skin))}
 $('skin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){setSkin(b.dataset.k);skinUI()}});skinUI();
 $('qopen').onclick=()=>{qaSetMins(QA.mins);$('qsheet').classList.add('on')};
@@ -44,7 +39,6 @@ $('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$
 $('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
 $('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
 $('hres').addEventListener('click',e=>listClick(e,renderHome));
-$('hrecent').addEventListener('click',e=>listClick(e,renderHome));
 const fObj=id=>S.folders.find(f=>f.id===id);
 function path(id){const out=[];let f=fObj(id),g=0;while(f&&f.parent&&g++<20){f=fObj(f.parent);if(f)out.unshift(f.name)}return out}
 function openFolder(id){curF=id;kindF='';query='';tagF='';$('q').value='';show('folder');renderFolder()}
