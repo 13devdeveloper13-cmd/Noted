@@ -16,12 +16,12 @@ function stats(id){const all=[];if(id){const st=[id];while(st.length){const x=st
   return{n:S.notes.filter(n=>inAll(S.folders.some(f=>f.id===n.folder)?n.folder:'')).length,d:id?S.docs.filter(x=>inAll(x.folder)).length:0,k:all.length-1,
     r:id?S.alarms.filter(a=>a.on&&inAll(a.folder)).length:0,e:id?S.emails.filter(m=>m.status!=='sent'&&inAll(m.folder)).length:0}}
 const BURST='<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l4 8 8-4-1 9 9 2-7 6 6 7-9 1 1 9-8-4-3 8-4-8-8 4 1-9-9-1 6-7-7-6 9-2-1-9 8 4z"/></svg>';
-function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'';
+function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'',ico=!pic&&fo&&fo.icon&&icoFind(fo.icon)?fo.icon:'';
   const st=stats(id),tot=st.n+st.d+st.k+st.r+st.e,sz=small?Math.round(78+8*Math.sqrt(Math.min(tot,30))):Math.round(96+15*Math.sqrt(Math.min(tot,40)));
   const due=id?S.emails.some(m=>m.status==='due'||(m.status==='planned'&&m.at-Date.now()<864e5)&&[id,...kids(id).map(k=>k.id)].includes(m.folder)):false;
   const row=['n','d','r','e','k'].filter(k=>st[k]).slice(0,small?2:3).map(k=>'<i>'+MI[k]+st[k]+'</i>').join('');
   const dur=(5.5+(i*1.37)%3).toFixed(2);
-  return '<button class="bub fl'+(pic?' pic':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+'">'+
+  return '<button class="bub fl'+(pic?' pic':'')+(ico?' ico':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+(ico?';--ico:'+icoURL(ico).replace(/"/g,"'"):'')+'">'+
    (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
    '<b>'+esc(name)+'</b>'+(row?'<span class="row3">'+row+'</span>':'<small>Empty</small>')+'</button>'}
 function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
@@ -46,7 +46,7 @@ const fmtSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).to
 const ICDOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
 const thumbs={};
 async function thumb(d){if(thumbs[d.id]!==undefined)return;thumbs[d.id]='';if(!/^image\//.test(d.type))return;const b=await aGet(d.blob);if(b){thumbs[d.id]=URL.createObjectURL(b);const el=document.querySelector('[data-doc="'+d.id+'"] .ic2');if(el)el.innerHTML='<img alt="" src="'+thumbs[d.id]+'">'}}
-function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav');if(f&&f.pic){fv.hidden=false;fv.style.backgroundImage='url('+f.pic+')'}else fv.hidden=true;$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';$('fbar').hidden=!id;
+function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav'),fi=f&&!f.pic&&f.icon?icoSVG(f.icon):'';fv.classList.toggle('ico',!!fi);fv.innerHTML=fi;fv.style.setProperty('--c',f?.color||'');if(f&&f.pic){fv.hidden=false;fv.style.backgroundImage='url('+f.pic+')'}else{fv.style.backgroundImage='';fv.hidden=!fi}$('fname').textContent=fName(id);$('fedit').style.visibility=id?'visible':'hidden';$('fbar').hidden=!id;
   const p=id?path(id):[];$('fcrumb').textContent=['Home',...p].join(' › ');
   $('fsubs').innerHTML=id?kids(id).map((k,i)=>bubble(k.id,k.name,k.color,i,true)).join(''):'';
   const has=Links.itemsIn(id);kindsUI(has);const k=kindF,see=x=>!k||k===x;
@@ -78,20 +78,34 @@ $('fdocs').addEventListener('click',async e=>{const del=e.target.closest('[data-
 $('pvclose').onclick=()=>$('pview').classList.remove('on');$('pview').addEventListener('click',e=>{if(e.target.id==='pview')$('pview').classList.remove('on')});
 let shF=null,shCol=FCOL[0];
 function shColors(){$('shc').innerHTML=FCOL.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===shCol)+'" style="--c:'+c+'" aria-label="colour"></button>').join('')}
-$('shc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCol=b.dataset.c;shColors()}});
-let shParent='',shPic='';
-function shPicUI(){$('shp').style.backgroundImage=shPic?'url('+shPic+')':'';$('shprm').hidden=!shPic;$('shpick').textContent=shPic?'Change picture':'Choose picture'}
+$('shc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCol=b.dataset.c;shColors();shPicUI()}});
+/* An activity shows either a library icon (shIco, a Lucide name from js/icons.js) or the user's own photo (shPic). Picking one clears the other. */
+let shParent='',shPic='',shIco='',shTab='ico',shCat='All';
+function shPicUI(){const p=$('shp');p.style.setProperty('--c',shCol);p.style.backgroundImage=shPic?'url('+shPic+')':'';p.classList.toggle('ico',!shPic&&!!shIco);p.innerHTML=!shPic&&shIco?icoSVG(shIco):'';
+  $('shprm').hidden=!shPic&&!shIco;$('shpick').textContent=shPic?'Change picture':'Choose picture from phone';
+  $('shtab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===shTab));$('shico').hidden=shTab!=='ico';$('shpics').hidden=shTab!=='pic';
+  $('shgrid').style.setProperty('--c',shCol);$('shgrid').querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-selected',b.dataset.i===shIco))}
+function shGrid(){const q=$('shq').value.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
+  $('shcat').innerHTML=['All',...ICON_CATS].map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(!q&&c===shCat)+'">'+c+'</button>').join('');
+  const list=ICONS.filter(i=>words.length?words.every(w=>(i[0].replace(/-/g,' ')+' '+i[1]+' '+i[2]).toLowerCase().includes(w)):shCat==='All'||i[1]===shCat);
+  $('shgrid').innerHTML=list.length?list.map(i=>'<button type="button" role="option" data-i="'+i[0]+'" aria-label="'+i[0].replace(/-/g,' ')+'" aria-selected="'+(i[0]===shIco)+'">'+icoSVG(i[0])+'</button>').join(''):'<p>No icon matches. Try another word, or use My photo.</p>'}
+$('shtab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){shTab=b.dataset.t;shPicUI()}});
+$('shcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){shCat=b.dataset.c;$('shq').value='';shGrid();$('shgrid').scrollTop=0}});
+$('shq').addEventListener('input',shGrid);
+$('shgrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){shIco=b.dataset.i;shPic='';shPicUI()}});
 const picIn=document.createElement('input');picIn.type='file';picIn.accept='image/*';picIn.hidden=true;document.body.appendChild(picIn);
-$('shpick').onclick=()=>picIn.click();$('shprm').onclick=()=>{shPic='';shPicUI()};
-picIn.addEventListener('change',()=>{const f=picIn.files[0];picIn.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+const camIn=document.createElement('input');camIn.type='file';camIn.accept='image/*';camIn.capture='environment';camIn.hidden=true;document.body.appendChild(camIn);
+$('shpick').onclick=()=>picIn.click();$('shcam').onclick=()=>camIn.click();$('shprm').onclick=()=>{shPic='';shIco='';shPicUI()};
+function onPic(inp){const f=inp.files[0];inp.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{const S2=360,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.max(S2/img.width,S2/img.height),w=img.width*k,h=img.height*k;
-    c.getContext('2d').drawImage(img,(S2-w)/2,(S2-h)/2,w,h);shPic=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);shPicUI()};
-  img.onerror=()=>toast('This picture could not be opened');img.src=url});
-function openSheet(f,parent){shF=f||null;shParent=parent||'';shPic=f?.pic||'';shPicUI();shCol=f?.color||FCOL[S.folders.length%FCOL.length];$('sht').textContent=f?'Edit folder':shParent?'New folder in '+fName(shParent):'New activity folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
+    c.getContext('2d').drawImage(img,(S2-w)/2,(S2-h)/2,w,h);shPic=c.toDataURL('image/jpeg',.82);shIco='';URL.revokeObjectURL(url);shPicUI()};
+  img.onerror=()=>toast('This picture could not be opened');img.src=url}
+picIn.addEventListener('change',()=>onPic(picIn));camIn.addEventListener('change',()=>onPic(camIn));
+function openSheet(f,parent){shF=f||null;shParent=parent||'';shPic=f?.pic||'';shIco=f?.icon||'';shTab=shPic?'pic':'ico';shCat='All';$('shq').value='';shCol=f?.color||FCOL[S.folders.length%FCOL.length];shGrid();shPicUI();$('sht').textContent=f?'Edit folder':shParent?'New folder in '+fName(shParent):'New activity folder';$('shn').value=f?.name||'';$('shd').hidden=!f;shColors();$('sheet').classList.add('on');setTimeout(()=>$('shn').focus(),50)}
 const closeSheet=()=>$('sheet').classList.remove('on');
 $('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
-  if(shF){shF.updated=Date.now();shF.name=name;shF.color=shCol;shF.pic=shPic;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+  if(shF){shF.updated=Date.now();shF.name=name;shF.color=shCol;shF.pic=shPic;shF.icon=shIco;$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,icon:shIco,parent:shParent,created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
 /* delete a folder: either with everything in it, or keep its content by moving it one level up (or to Drafts) */
 let delF=null;
 const closeDel=()=>$('delsheet').classList.remove('on');
