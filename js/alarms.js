@@ -77,13 +77,13 @@ function ringNoteUI(a){const n=Links.note(a.noteId),cl=Links.checklist(n),box=$(
   if(!n){box.textContent='';return}$('oopen').textContent=cl.length?'Open checklist':'Open note';
   if(!cl.length){box.textContent=(n.title?n.title+'\n':'')+n.body;return}
   box.innerHTML=(n.title?'<b>'+esc(n.title)+'</b>':'')+'<ul class="cl">'+cl.map(x=>'<li><input type="checkbox" data-oline="'+x.i+'"'+(x.done?' checked':'')+' aria-label="Toggle item"><span class="'+(x.done?'x':'')+'">'+(a.item===x.t?'<b>'+esc(x.t)+'</b>':esc(x.t))+'</span></li>').join('')+'</ul>'}
-function fire(a){ringing=a;
+function fire(a,nat){ringing=a;
   $('olbl').textContent=a.label||'Alarm';ringNoteUI(a);$('osnz').textContent='Snooze '+a.snooze+' min';
   const tick=()=>{$('onow').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};tick();clockT=setInterval(tick,1000);
-  $('ov').classList.add('on');playAlarm(a);
+  $('ov').classList.add('on');if(nat){nat(a);return}playAlarm(a);
   if(a.vib&&navigator.vibrate){const v=()=>{try{navigator.vibrate([400,200,400])}catch(e){}};v();vibT=setInterval(v,2000)}
   try{if(window.Notification&&Notification.permission==='granted')new Notification(a.label||'Alarm',{body:fmtT(a.time)})}catch(e){}}
-function endRing(){stopAll();clearInterval(clockT);clearInterval(vibT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('ov').classList.remove('on');const a=ringing;ringing=null;return a}
+function endRing(){if(window.nativeEndRing)nativeEndRing();stopAll();clearInterval(clockT);clearInterval(vibT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('ov').classList.remove('on');const a=ringing;ringing=null;return a}
 function stopAlarm(){const a=endRing();if(a){a.snoozeAt=null;if(!a.days.length)a.on=false;if(a.quick)S.alarms=S.alarms.filter(x=>x!==a);save();renderAlarms();renderHome()}return a}
 $('ostop').onclick=stopAlarm;
 /* open the linked note from the ringing screen (stops the alarm) */
@@ -92,8 +92,8 @@ $('oopen').onclick=()=>{const a=stopAlarm(),n=a&&Links.note(a.noteId);if(n){if(!
 $('onote').addEventListener('change',e=>{const c=e.target.closest('[data-oline]'),a=ringing,n=a&&Links.note(a.noteId);if(!c||!n)return;
   const it=Links.checklist(n).find(x=>x.i===+c.dataset.oline);Links.setItem(n,+c.dataset.oline,c.checked);logTick(c.checked,c);save();
   if(it&&c.checked&&a.item===it.t){stopAlarm();toast('Done. Alarm stopped.');return}ringNoteUI(a)});
-$('osnz').onclick=()=>{const a=endRing();if(a){a.snoozeAt=Date.now()+a.snooze*60e3;save();renderAlarms();toast('Snoozed for '+a.snooze+' min')}};
-function check(){if(ringing)return;const now=new Date(),t=now.getTime(),key=dayKey(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+$('osnz').onclick=()=>{const a=endRing();if(a){a.on=true;a.snoozeAt=Date.now()+a.snooze*60e3;save();renderAlarms();toast('Snoozed for '+a.snooze+' min')}};
+function check(){if(ringing||window.NATIVE)return;const now=new Date(),t=now.getTime(),key=dayKey(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes());
   for(const a of S.alarms){if(!a.on)continue;
     const it=a.item?Links.itemOf(a):null;
     if(it&&it.done&&(a.time===key.slice(11)||a.snoozeAt&&a.snoozeAt<=t)){a.lastKey=key;a.snoozeAt=null;if(!a.days.length)a.on=false;save();continue}

@@ -590,6 +590,7 @@ setSkin(s)})();
 <!-- ALARMS LIST -->
 <section class="view" id="v-alarms">
   <div class="top"><div><h1>Alarms</h1><div class="sub" id="nextsub"></div></div></div>
+  <div class="card banner" id="phoneb" hidden><p id="phonebt">Finish phone setup so alarms ring with the app closed.</p><button class="mini" id="phonefix">Fix</button></div>
   <div class="card banner" id="armb"><p>Turn on sound so alarms can ring.</p><button class="mini" id="arm">Turn on</button></div>
   <div id="alist"></div>
   <div class="card info">
@@ -597,8 +598,9 @@ setSkin(s)})();
     <div class="seg sm" id="skin" style="margin:6px 0 14px"><button type="button" data-k="mix">Mix</button><button type="button" data-k="soft">Soft</button><button type="button" data-k="pop">Pop</button></div>
     <h3>Good to know</h3>
     <ul>
-      <li>This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
-      <li>Notes, alarms and recordings stay on this device, in this browser.</li>
+      <li class="native-only" hidden>Alarms ring with the app closed and the phone locked, using your phone's alarm sound. With the app open, the alarm plays its own sound mix. <a href="#" id="phonetest">Test: ring in 10 seconds</a>, then close the app and lock the phone.</li>
+      <li class="web-only">This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
+      <li>Notes, alarms and recordings stay on this device<span class="web-only">, in this browser</span>.</li>
       <li>If recording is blocked here, Record opens your phone's recorder or file picker instead.</li>
     </ul>
   </div>
@@ -729,6 +731,7 @@ setSkin(s)})();
 <script src="js/emails.js"></script>
 <script src="js/alarms.js"></script>
 <script src="js/calendar.js"></script>
+<script src="js/native.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
