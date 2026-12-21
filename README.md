@@ -23,6 +23,22 @@ Limits of the web version: alarms ring only while the app is open on screen, and
 
 Two looks, picked under Alarms > Look: **Soft** (default: white and soft lavender, a lavender-pink-peach gradient for progress, the main actions and the ringing time, pastel activity rows tinted by their colour, round outlined icon buttons, a dark pill tab bar, Plus Jakarta Sans) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
 
+## Android app (test build)
+
+The same app, wrapped for Android with [Capacitor](https://capacitorjs.com). Alarms are handed to the phone's own alarm system, so they **ring with the app closed and the phone locked**, show full screen over the lock screen, and have Stop and Snooze buttons. With the app open, an alarm plays its own sound mix; with the app closed it plays the phone's alarm sound.
+
+**Install on your phone:** open <https://github.com/13devdeveloper13-cmd/noted/releases/latest/download/noted.apk> in Chrome on the phone, open the downloaded file, allow "Install unknown apps" for Chrome when asked, then tap Install. To update, do the same again: your notes and alarms stay.
+
+**How builds happen:** every push to `main` runs `.github/workflows/android.yml` on GitHub, which builds the APK and publishes it as the latest release. No tools are needed on a computer. Pushes to `claude/**` branches build too, with the APK attached to the run only.
+
+**Signing:** the key is never in the repo. If the `NOTED_KEYSTORE_B64`, `NOTED_KEYSTORE_PASSWORD`, `NOTED_KEY_ALIAS` and `NOTED_KEY_PASSWORD` secrets are set, they are used. Otherwise the first build makes a key and keeps it in the repo's private Actions cache, so each new build installs as an update. That cache is dropped if no build runs for 7 days; the next build then needs the app removed and installed again. Set the secrets before a real release.
+
+| Path | What it does |
+| --- | --- |
+| `js/native.js` | runs only in the Android app: sends alarms to the phone, handles Stop/Snooze from the notification, setup card |
+| `android/app/src/main/java/app/noted/phone/` | `AlarmStore` (schedules exact alarms), `AlarmReceiver` (alarm time, restart), `RingService` (sound, vibration, full-screen notification), `NotedAlarmPlugin` (bridge to the web app) |
+| `scripts/copy-web.js` | copies the web files into `www/` for Capacitor |
+
 ## Code layout
 
 Styles stay in `index.html`. The script is split by feature into plain files under `js/`, loaded in order with ordinary `<script>` tags (no build tools):
@@ -37,6 +53,7 @@ Styles stay in `index.html`. The script is split by feature into plain files und
 | `activities.js` | home screen, activities, documents |
 | `emails.js` | planned emails |
 | `alarms.js` | quick alarm, alarms, ringing screen |
+| `native.js` | Android app only: phone alarms (see above) |
 | `app.js` | navigation and start-up |
 
 Modules ask `Links` how things connect instead of reading each other's data. Links come from a few fields: `folder` on notes, docs, alarms and emails, `noteId` on alarms and emails, and `item` on an alarm set for a checklist line.
