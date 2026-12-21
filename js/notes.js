@@ -43,7 +43,7 @@ function wc(){const w=$('nb').value.trim().split(/\s+/).filter(Boolean).length;$
 function colorsUI(){$('ncolors').innerHTML=COLORS.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" aria-pressed="'+(c===nColor)+'" style="--c:'+(c||'var(--card)')+'"></button>').join('')}
 $('ncolors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){nColor=b.dataset.c;colorsUI()}});
 let backTo='folder';
-function openNote(n){backTo=$('v-home').classList.contains('on')?'home':'folder';curNote=n||null;
+function openNote(n){backTo=$('v-home').classList.contains('on')?'home':$('v-calendar').classList.contains('on')?'calendar':'folder';curNote=n||null;
   const fid=n?(S.folders.some(f=>f.id===n.folder)?n.folder:''):curF;$('nfolder').innerHTML='<option value="">Drafts</option>'+S.folders.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===fid?' selected':'')+'>'+esc([...path(f.id),f.name].join(' › '))+'</option>').join('');$('nt').value=n?.title||'';$('nb').value=n?.body||'';nPinned=!!n?.pinned;nColor=n?.color||'';
   $('npin').setAttribute('aria-pressed',nPinned);$('ndel').hidden=!n;colorsUI();wc();
   draft={blob:null,audio:n?.audio||null,box:'nrec',hint:'nrechint'};$('nrechint').textContent='';recUI();
@@ -59,7 +59,7 @@ async function saveNote(){const title=$('nt').value.trim(),body=$('nb').value;
   if(!title&&!body.trim()&&!draft.blob&&!draft.audio)return curNote||null;
   const n=curNote||{id:uid(),created:Date.now()};n.audio=await commitDraft(curNote?.audio);draft.blob=null;draft.audio=n.audio;
   Object.assign(n,{title,body,pinned:nPinned,color:nColor,folder:$('nfolder').value,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
-const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else{show('folder');renderFolder()}};
+const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else if(backTo==='calendar'){show('calendar');renderCalendar()}else{show('folder');renderFolder()}};
 $('nsave').onclick=async()=>{stopVoice();await saveNote();leaveNote()};
 $('nback').onclick=$('nsave').onclick;
 $('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();leaveNote();

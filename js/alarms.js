@@ -39,7 +39,7 @@ let curA=null,ed=null;
 const defAlarm=()=>({item:'',ring:{kind:'none'},time:'07:00',days:[],label:'',noteId:'',read:true,mix:{...PRESETS.Gentle},vvol:1,vdel:3,vrep:30,fade:10,vol:.8,snooze:9,vib:true,voice:null});
 let aBack='alarms';
 /* note: link the new alarm to a note. item: a checklist line of that note to be reminded of */
-function openAlarm(a,note,folderId,item){aBack=$('v-home').classList.contains('on')?'home':($('v-folder').classList.contains('on')||$('v-note').classList.contains('on'))&&curF?'folder':'alarms';stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
+function openAlarm(a,note,folderId,item){aBack=$('v-home').classList.contains('on')?'home':$('v-calendar').classList.contains('on')?'calendar':($('v-folder').classList.contains('on')||$('v-note').classList.contains('on'))&&curF?'folder':'alarms';stopAll();curA=a||null;ed=JSON.parse(JSON.stringify(a||defAlarm()));
   if(!a){const d=new Date(Date.now()+60*60e3);ed.time=pad(d.getHours())+':'+pad(d.getMinutes());if(note){ed.noteId=note.id;ed.label=note.title||''}if(note&&item){ed.item=item;ed.label=item}if(folderId){ed.folder=folderId;ed.label=fName(folderId)}}
   $('atitle').textContent=a?'Edit alarm':'New alarm';$('adel').style.visibility=a?'visible':'hidden';
   aItemUI();$('atime').value=ed.time;$('alabel').value=ed.label;$('aread').checked=ed.read;$('avib').checked=ed.vib;
@@ -64,7 +64,7 @@ function readEd(){if($('anote').value!==ed.noteId)ed.item='';Object.assign(ed,{t
 $('aprev').onclick=async()=>{if(bgOn){stopAll();$('aprev').textContent='Preview';return}readEd();const tmp={...ed};
   if(draft.blob){const id='tmp_preview';await aSet(id,draft.blob);tmp.voice=id}else tmp.voice=draft.audio;
   playAlarm(tmp,{preview:true});$('aprev').textContent='Stop preview'};
-const leaveAlarm=()=>{if(aBack==='home'){show('home');renderHome()}else if(aBack==='folder'&&(curF===''||fObj(curF))){show('folder');renderFolder()}else{show('alarms');renderAlarms()}};
+const leaveAlarm=()=>{if(aBack==='home'){show('home');renderHome()}else if(aBack==='calendar'){show('calendar');renderCalendar()}else if(aBack==='folder'&&(curF===''||fObj(curF))){show('folder');renderFolder()}else{show('alarms');renderAlarms()}};
 $('acancel').onclick=$('aback').onclick=()=>{stopAll();leaveAlarm()};
 $('asave').onclick=async()=>{readEd();stopAll();ed.voice=await commitDraft(curA?.voice);
   const a=curA||{id:uid()};Object.assign(a,ed,{updated:Date.now(),on:true,snoozeAt:null,lastKey:a.lastKey||''});if(!curA)S.alarms.push(a);save();renderAlarms();leaveAlarm();toast('Alarm set for '+inTxt(nextAt(a)))};
