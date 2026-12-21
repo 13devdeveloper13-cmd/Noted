@@ -110,6 +110,14 @@ textarea.in{min-height:180px;resize:vertical;line-height:1.55}
 .ttl{border:0;background:none;font-size:22px;font-weight:700;padding:0;width:100%}
 .ttl:focus{outline:none}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chkb{display:inline-flex;align-items:center;gap:6px}.chkb svg{width:18px;height:18px}
+.ecl{margin:0}.ecl li{align-items:center;gap:10px;padding:2px 0}.ecl input[type=checkbox]{margin:0}
+.ecl .cli{display:block;place-items:normal;appearance:none;-webkit-appearance:none;width:auto;height:auto;margin:0;cursor:text;transition:none;text-align:left;flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16px;padding:8px 0;border-radius:0}
+.ecl .cli:focus{outline:none;border-bottom-color:var(--acc)}
+.ecl li.done .cli{text-decoration:line-through;color:var(--soft)}
+.ecl .clx{flex:none;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;width:36px;height:36px;border-radius:8px}
+#ncladd{margin:2px 0 0 22px}
+.ed:has(#nclbox:not([hidden])) textarea.in{min-height:72px}
 .colors{display:flex;gap:8px}
 .colors button{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--c)}
 .colors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
@@ -557,9 +565,10 @@ setSkin(s)})();
   </div>
   <div class="card ed">
     <input class="ttl" id="nt" maxlength="120" placeholder="Title" aria-label="Title">
-    <textarea class="in" id="nb" placeholder="Write anything. Use #tags to organise, and [ ] to start a checklist item." aria-label="Note"></textarea>
+    <textarea class="in" id="nb" placeholder="Write anything. Use #tags to organise." aria-label="Note"></textarea>
+    <div id="nclbox" hidden><ul class="cl ecl" id="ncl" aria-label="Checklist"></ul><button type="button" class="mini" id="ncladd">+ Add item</button></div>
     <div class="toolbar">
-      <button type="button" class="mini" id="ncheck">Add checklist item</button>
+      <button type="button" class="mini chkb" id="ncheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></svg>Checklist</button>
       <button type="button" class="mini" id="nstamp">Insert date</button>
       <button type="button" class="mini" id="ndict" hidden>Dictate</button>
       <span class="hint" style="margin:0 0 0 auto" id="nwc">0 words</span>

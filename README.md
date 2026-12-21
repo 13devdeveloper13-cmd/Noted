@@ -7,6 +7,7 @@ A focused productivity app for your phone, with a light game feel.
 - **Home:** activities only: Drafts plus your own activity folders, and a search button. The app starts empty, with no sample data.
 - **Quick alarm (Alarms tab):** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.
 - **Smart notes:** search, pin, colour labels, #tags, checklists, voice notes, copy, undo delete.
+- **Checklists in one tap:** the Checklist button in a note adds a tickable item. Enter adds the next item, Enter on an empty item ends the list, Backspace on an empty item removes it, and pasting several lines makes one item per line. Typing `[ ] ` or `- [ ] ` at the start of a line still works.
 - **Alarms with a sound mixer:** time and repeat days, a mix of background sounds (chime, rain, lo-fi, cinematic, ambient, birds), plus your own recorded voice note with its own volume, delay and repeat. Fade-in, snooze and vibration.
 - **Calendar:** a month view in the main menu with everything that has a date: alarms, planned emails, and notes or checklist lines that mention a date ("24/12", "Dec 24", "2026-12-24", "tomorrow"). Lines that say deadline, due, by or before show as deadlines. Tap a day to see its list, tap an item to open it, + writes a note for that day.
 - **Momentum:** a daily goal ring and streak for checklist items you complete.
