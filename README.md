@@ -18,9 +18,11 @@ A focused productivity app for your phone, with a light game feel.
   - One tap turns a checklist item into a reminder (the bell next to it) and a note into an alarm or a planned email. Dictate turns speech into note text where the browser supports it.
   - **Today** on the home screen gathers alarms, planned emails and notes tagged #today from every activity, in time order.
 
+- **Share with a partner:** tap the people button on Home. One phone shows a code and QR code, the other scans or types it. Then choose which activities to share. See [Sharing with a partner](#sharing-with-a-partner).
+
 This is v1, a web app with no build step, served by GitHub Pages. Open it on your phone and choose "Add to Home Screen".
 
-Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device.
+Limits of the web version: alarms ring only while the app is open on screen, and data stays in that browser on that device, apart from what you share with your partner.
 
 Two looks, picked under Alarms > Look: **Soft** (default: white and soft lavender, a lavender-pink-peach gradient for progress, the main actions and the ringing time, pastel activity rows tinted by their colour, round outlined icon buttons, a dark pill tab bar, Plus Jakarta Sans) and **Pop** (the original comic look). Each look is its own `<style>` block in index.html, and both follow the phone's light or dark mode.
 
@@ -40,6 +42,20 @@ The same app, wrapped for Android with [Capacitor](https://capacitorjs.com). Ala
 | `android/app/src/main/java/app/noted/phone/` | `AlarmStore` (schedules exact alarms), `AlarmReceiver` (alarm time, restart), `RingService` (sound, vibration, full-screen notification), `NotedAlarmPlugin` (bridge to the web app) |
 | `scripts/copy-web.js` | copies the web files into `www/` for Capacitor |
 
+## Sharing with a partner
+
+Two phones pair once, with an 8-character code that works once and for 10 minutes. After that they find each other whenever Noted. is open on both, and changes travel straight from phone to phone (WebRTC, encrypted).
+
+- **Shared:** an activity and everything in it (sub-folders, notes, checklists, voice notes, images, documents, reminders), or a single note through its "Share with" switch. Everything else stays private, and planned emails are never shared.
+- **Calendar:** each person keeps one calendar. Shared appointments are teal and say who they are shared with, and the Shared filter shows only those.
+- **Reminders** from your partner show in your lists and calendar, but ring on your phone only if you switch them on.
+- **Changes made apart** are merged the next time both apps are open. The newest version wins, and if you both edited the same note, the other text is kept as a second note.
+- **Deleting** something shared deletes it for both. Turning sharing off, or unpairing, leaves both with a copy.
+
+Limits: both apps must be open at the same time to exchange changes, one partner at a time, and files up to 200 MB. To introduce the phones the app uses the free public PeerJS server, which stores no notes or files. On networks that block direct traffic the encrypted data passes through its relay. A server of our own would be needed to deliver changes while the other phone is closed.
+
+`node scripts/pair-test.js` opens the app as two phones and checks pairing and sharing (see the top of the file). GitHub runs it on every push.
+
 ## Code layout
 
 Styles stay in `index.html`. The script is split by feature into plain files under `js/`, loaded in order with ordinary `<script>` tags (no build tools):
@@ -48,6 +64,9 @@ Styles stay in `index.html`. The script is split by feature into plain files und
 | --- | --- |
 | `core.js` | helpers, storage, toast |
 | `links.js` | the link layer: which activity an item belongs to, what a note is linked to, what is due today |
+| `sync.js` | what is shared with the partner, and merging both phones' changes |
+| `partner.js` | pairing by code or QR, the connection, the partner sheet |
+| `vendor/` | third-party code for the connection and QR codes |
 | `audio.js` | sound engine, recorder, ringtones |
 | `today.js` | daily progress and the Today list |
 | `notes.js` | notes, note editor, checklist reminders, dictation |

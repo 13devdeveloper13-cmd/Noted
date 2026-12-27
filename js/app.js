@@ -28,4 +28,4 @@ function clearSeed(){const seedN=S.notes.filter(n=>SEED_NOTES[n.title]===n.body&
   else save();
   if(!S.seedCleared){clearSeed();S.seedCleared=true;save()}
   try{if(!window.NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(checkMail,5000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if($('v-alarms').classList.contains('on'))renderAlarms();},30000);check();if(window.nativeBoot)nativeBoot()})();
+  qaSetMins(15);ringChips('qas','qafile',QA,false);renderHome();renderAlarms();setInterval(check,1000);setInterval(checkMail,5000);setInterval(()=>{if($('qsheet').classList.contains('on'))qaInfo()},20000);setInterval(()=>{if($('v-alarms').classList.contains('on'))renderAlarms();},30000);check();if(window.nativeBoot)nativeBoot();partnerBoot()})();

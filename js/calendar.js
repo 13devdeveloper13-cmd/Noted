@@ -4,9 +4,10 @@
    - planned emails on the day they are planned for
    - notes and checklist lines that mention a date ("24/12", "Dec 24", "2026-12-24", "tomorrow"…).
      A line that also says deadline, due, by, before, until (or échéance, avant, limite) shows as a deadline.
+   Anything shared with the partner has its own colour (a teal dot, edge and label) whatever its kind.
    It only reads S and Links, so it never changes how the other modules store things. */
 const Cal={y:0,m:0,sel:'',kind:''};
-const CAL_KINDS=[['','All'],['alarm','Alarms'],['email','Emails'],['deadline','Deadlines'],['note','Notes']];
+const CAL_KINDS=[['','All'],['shared','Shared'],['alarm','Alarms'],['email','Emails'],['deadline','Deadlines'],['note','Notes']];
 const MON_EN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const MON_FR=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 const MON_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -37,33 +38,34 @@ function findDate(line,ref){let y,mo,da,hit=null;
 function calEvents(from,to){const ev=[],today=new Date();today.setHours(0,0,0,0);
   const add=(day,e)=>{if(day>=from&&day<to)ev.push(Object.assign({day:dayKey(new Date(day))},e))};
   const actName=x=>{const k=Links.activityOf(x);return k?fName(k):''};
-  S.alarms.forEach(a=>{if(!a.on)return;const[h,mi]=a.time.split(':').map(Number),base={kind:'alarm',title:a.label||'Alarm',sub:[repText(a.days),actName(a)].filter(Boolean).join(' · '),ref:{alarm:a.id}};
+  S.alarms.forEach(a=>{const sh=Sync.shared('a',a),th=sh&&Sync.theirs(a);if(!a.on&&!(th&&a.oon))return;const[h,mi]=a.time.split(':').map(Number),base={kind:'alarm',shared:sh,title:a.label||'Alarm',sub:[repText(a.days),actName(a)].filter(Boolean).join(' · '),ref:{alarm:a.id}};
     if(a.days.length){for(let d=new Date(Math.max(from,today.getTime()));d.getTime()<to;d.setDate(d.getDate()+1)){if(a.days.includes(d.getDay())){const x=new Date(d);x.setHours(h,mi,0,0);add(new Date(d).setHours(0,0,0,0),{...base,at:x.getTime()})}}}
-    else{const at=nextAt(a);if(at)add(new Date(at).setHours(0,0,0,0),{...base,at})}});
+    else{const at=!a.on&&a.at?a.at:nextAt(a);if(at)add(new Date(at).setHours(0,0,0,0),{...base,at})}});
   S.emails.forEach(m=>{if(!m.at)return;const acc=S.accounts.find(x=>x.id===m.account);
     add(new Date(m.at).setHours(0,0,0,0),{kind:'email',at:m.at,title:m.subject||'(no subject)',sub:['To '+(m.to||'?'),acc&&acc.provider,actName(m)].filter(Boolean).join(' · '),done:m.status==='sent',ref:{mail:m.id}})});
   S.notes.forEach(n=>{const ref=n.updated||n.created||Date.now();
     [n.title||'',...(n.body||'').split('\n')].forEach((ln,i)=>{if(!ln.trim())return;const f=findDate(ln,ref);if(!f)return;
       const cl=/^\s*\[( |x|X)\]\s?(.*)$/.exec(ln),text=(cl?cl[2]:ln).replace(/#[\p{L}\p{N}_-]+/gu,'').trim();
-      add(f.d.getTime(),{kind:DEADLINE_RE.test(ln)?'deadline':'note',at:f.at,title:i===0?(n.title||'Untitled'):text.slice(0,90),sub:[i===0?'':(n.title||'Untitled'),actName(n)].filter(Boolean).join(' · ')||'Note',done:!!(cl&&cl[1]!==' '),ref:{note:n.id}})})});
+      add(f.d.getTime(),{kind:DEADLINE_RE.test(ln)?'deadline':'note',at:f.at,shared:Sync.shared('n',n),title:i===0?(n.title||'Untitled'):text.slice(0,90),sub:[i===0?'':(n.title||'Untitled'),actName(n)].filter(Boolean).join(' · ')||'Note',done:!!(cl&&cl[1]!==' '),ref:{note:n.id}})})});
   return ev.sort((a,b)=>a.day.localeCompare(b.day)||(a.at??-1)-(b.at??-1))}
 
 function renderCalendar(){const now=new Date();if(!Cal.sel){Cal.y=now.getFullYear();Cal.m=now.getMonth();Cal.sel=dayKey(now)}
   const first=new Date(Cal.y,Cal.m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));const end=new Date(start);end.setDate(start.getDate()+42);
-  const all=calEvents(start.getTime(),end.getTime()),evs=Cal.kind?all.filter(e=>e.kind===Cal.kind):all,byDay={};evs.forEach(e=>(byDay[e.day]=byDay[e.day]||[]).push(e));
+  const all=calEvents(start.getTime(),end.getTime()),evs=Cal.kind?all.filter(e=>Cal.kind==='shared'?e.shared:e.kind===Cal.kind):all,byDay={};evs.forEach(e=>(byDay[e.day]=byDay[e.day]||[]).push(e));
   const mn=first.toLocaleDateString([], {month:'long'});$('cmonth').textContent=mn.charAt(0).toUpperCase()+mn.slice(1);
   const inMonth=all.filter(e=>+e.day.slice(5,7)===Cal.m+1);$('csub').textContent=Cal.y+' · '+(inMonth.length?inMonth.length+' item'+(inMonth.length===1?'':'s'):'nothing planned');
-  $('ckinds').innerHTML=CAL_KINDS.map(([k,n])=>'<button data-k="'+k+'" aria-pressed="'+(Cal.kind===k)+'">'+(k?'<i class="cdot k-'+k+'"></i>':'')+n+'</button>').join('');
+  if(Cal.kind==='shared'&&!Sync.on())Cal.kind='';
+  $('ckinds').innerHTML=CAL_KINDS.filter(([k])=>k!=='shared'||Sync.on()).map(([k,n])=>'<button data-k="'+k+'" aria-pressed="'+(Cal.kind===k)+'">'+(k?'<i class="cdot k-'+k+'"></i>':'')+n+'</button>').join('');
   const wd=[];for(let i=0;i<7;i++){const d=new Date(2024,0,1+i);wd.push('<b>'+esc(d.toLocaleDateString([], {weekday:'narrow'}))+'</b>')}
   let g='';const tk=dayKey(now);
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayKey(d),list=byDay[k]||[],kinds=[...new Set(list.map(e=>e.kind))];
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayKey(d),list=byDay[k]||[],kinds=[...new Set(list.map(e=>e.shared?'shared':e.kind))].sort((a,b)=>(b==='shared')-(a==='shared'));
     g+='<button class="cday'+(d.getMonth()!==Cal.m?' out':'')+(k===tk?' now':'')+'" data-day="'+k+'" aria-pressed="'+(k===Cal.sel)+'" aria-label="'+esc(d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'}))+(list.length?', '+list.length+' item'+(list.length===1?'':'s'):'')+'"><span>'+d.getDate()+'</span>'+
       '<em>'+kinds.slice(0,3).map(x=>'<i class="cdot k-'+x+'"></i>').join('')+'</em>'+'</button>'}
   $('cgrid').innerHTML='<div class="cwd">'+wd.join('')+'</div><div class="cdays">'+g+'</div>';
   const sd=new Date(Cal.sel+'T00:00'),list=byDay[Cal.sel]||[];
   $('cdayh').innerHTML='<h2>'+esc(Cal.sel===tk?'Today':sd.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'}))+'</h2><span>'+(list.length||'')+'</span>';
-  $('cagenda').innerHTML=list.length?list.map(e=>'<button class="card cev k-'+e.kind+(e.done?' done':'')+'" data-ref="'+esc(JSON.stringify(e.ref))+'"><span class="ct">'+(e.at?esc(new Date(e.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})):'All day')+'</span>'+
-      '<span class="cb"><b>'+esc(e.title)+'</b><small>'+esc(e.sub)+'</small></span><span class="chip">'+({alarm:'Alarm',email:e.done?'Sent':'Email',deadline:'Deadline',note:'Note'})[e.kind]+'</span></button>').join('')
+  $('cagenda').innerHTML=list.length?list.map(e=>'<button class="card cev k-'+(e.shared?'shared':e.kind)+(e.done?' done':'')+'" data-ref="'+esc(JSON.stringify(e.ref))+'"><span class="ct">'+(e.at?esc(new Date(e.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})):'All day')+'</span>'+
+      '<span class="cb"><b>'+esc(e.title)+'</b><small>'+esc(e.sub)+'</small>'+(e.shared?'<span class="shr">'+SHI+'With '+esc(S.partner.name)+'</span>':'')+'</span><span class="chip">'+({alarm:'Alarm',email:e.done?'Sent':'Email',deadline:'Deadline',note:'Note'})[e.kind]+'</span></button>').join('')
     :'<div class="card empty"><h2>Free day</h2><p>Tap + to write a note for this day. Notes, checklist lines and deadlines with a date show up here, with your alarms and planned emails.</p></div>'}
 function calGo(dm){Cal.m+=dm;if(Cal.m<0){Cal.m=11;Cal.y--}if(Cal.m>11){Cal.m=0;Cal.y++}const now=new Date();
   Cal.sel=Cal.y===now.getFullYear()&&Cal.m===now.getMonth()?dayKey(now):dayKey(new Date(Cal.y,Cal.m,1));renderCalendar()}

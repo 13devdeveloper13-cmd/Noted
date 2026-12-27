@@ -286,6 +286,16 @@ nav svg{width:22px;height:22px}
 .cdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c)}
 .tags .cdot{margin-right:6px;vertical-align:1px}
 .k-alarm{--c:var(--acc)}.k-email{--c:light-dark(#3f8cff,#7fb0ff)}.k-deadline{--c:var(--warn)}.k-note{--c:var(--gold)}
+.k-shared{--c:var(--shared)}
+:root{--shared:light-dark(#0b8f83,#4fd8c8)}
+.shr{display:inline-flex;align-items:center;gap:4px;color:var(--shared)!important;font-size:12px;font-weight:600}.shr svg{width:14px;height:14px;flex:none}
+.chip.shr{background:color-mix(in srgb,var(--shared) 14%,transparent)}
+#hpair{position:relative}.pdot{position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--soft);border:2px solid var(--bg)}.pdot.on{background:var(--shared)}
+.pbox{display:grid;gap:14px}.pqr{justify-self:center;width:min(240px,66vw);aspect-ratio:1;background:#fff;border-radius:16px;padding:12px;display:grid;place-items:center;color:#555;font-size:14px;text-align:center}.pqr svg{width:100%;height:100%;display:block}
+.pcode{justify-self:center;font:700 28px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all}
+.pcam{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1}.pcam video{width:100%;height:100%;object-fit:cover;display:block}
+.prow{display:grid;grid-template-columns:1fr auto;gap:8px}.prow .in{text-transform:uppercase}.pstat{margin:0;min-height:1.4em}.pstat.bad{color:var(--warn)}
+#plist .sw{justify-content:space-between;gap:12px}#plist .sw span{overflow-wrap:anywhere}
 .cev{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;margin-bottom:8px;color:var(--ink);border-left:5px solid var(--c)!important}
 .cev .ct{flex:none;width:64px;font-family:var(--hud);font-size:15px}
 .cev .cb{flex:1;min-width:0;display:flex;flex-direction:column}.cev .cb b{font-weight:600;overflow-wrap:anywhere}.cev .cb small{color:var(--soft);font-size:13px}
@@ -536,6 +546,7 @@ setSkin(s)})();
   <div class="top">
     <div><h1 id="brand">Noted<span class="dot2">.</span></h1><div class="sub" id="greet"></div></div>
     <div class="hacts">
+      <button class="ib" id="hpair" aria-label="Partner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><i class="pdot" id="hpdot" hidden></i></button>
       <button class="ib" id="hsearch" aria-label="Search notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     </div>
   </div>
@@ -585,6 +596,7 @@ setSkin(s)})();
       <span class="hint" style="margin:0 0 0 auto" id="nwc">0 words</span>
     </div>
     <div class="row2"><div><label class="l" for="nfolder">Folder</label><select class="in" id="nfolder"></select></div><div><span class="l">Label colour</span><div class="colors" id="ncolors"></div></div></div>
+    <div id="nshare"></div>
     <div><span class="l">Voice note</span><div class="rec" id="nrec"></div><p class="hint" id="nrechint"></p></div>
     <div><span class="l">Connected</span><div class="meta" id="nlinks"></div></div>
     <div class="row2"><button type="button" class="btn sec2" id="nalarm">Set alarm for this note</button><button type="button" class="btn pri" id="nsave">Save</button></div>
@@ -616,7 +628,7 @@ setSkin(s)})();
     <ul>
       <li class="native-only" hidden>Alarms ring with the app closed and the phone locked, using your phone's alarm sound. With the app open, the alarm plays its own sound mix. <a href="#" id="phonetest">Test: ring in 10 seconds</a>, then close the app and lock the phone.</li>
       <li class="web-only">This web version rings only while the app is open on screen. Keep it open, with the screen on, when an alarm is due. The native app will ring in the background.</li>
-      <li>Notes, alarms and recordings stay on this device<span class="web-only">, in this browser</span>.</li>
+      <li>Notes, alarms and recordings stay on this device<span class="web-only">, in this browser</span>. Only what you share goes to your partner, straight from phone to phone.</li>
       <li>If recording is blocked here, Record opens your phone's recorder or file picker instead.</li>
     </ul>
   </div>
@@ -706,6 +718,7 @@ setSkin(s)})();
       <div id="shpics" class="picbtns" hidden><button type="button" class="btn" id="shpick">Choose picture from phone</button><button type="button" class="btn" id="shcam">Take a photo</button></div>
     </div>
     <div><span class="l">Colour</span><div class="colors" id="shc"></div></div>
+    <div id="shshare"></div>
     <div class="row2"><button class="btn" id="shx">Cancel</button><button class="btn pri" id="shs">Save</button></div>
     <button class="btn" id="shd" style="color:var(--warn)">Delete folder</button>
   </div>
@@ -760,11 +773,35 @@ setSkin(s)})();
     <p class="hint" id="mdtxt" style="margin:0;word-break:break-all"></p>
   </div>
 </div>
+<div class="sheet" id="psheet" role="dialog" aria-modal="true" aria-labelledby="pst">
+  <div class="card" style="max-height:92vh;overflow:auto">
+    <h2 id="pst" style="font-size:20px">Pair with a partner</h2>
+    <div id="pnew" class="pbox">
+      <p class="hint" style="margin:0">Share activities, notes, documents and appointments with one person. Sit together, then one shows the code and the other scans it.</p>
+      <div><label class="l" for="pname">Your name</label><input class="in" id="pname" maxlength="30" placeholder="How your partner sees you" autocomplete="given-name"></div>
+      <div class="seg sm" id="pmode"><button type="button" data-m="show">Show my code</button><button type="button" data-m="join">Scan or type a code</button></div>
+      <div id="pshow" class="pbox" hidden><div class="pqr" id="pqr"></div><div class="pcode" id="pcode" aria-label="Pairing code"></div></div>
+      <div id="pjoin" class="pbox" hidden>
+        <div class="pcam" id="pcam" hidden><video id="pvid" playsinline muted></video></div>
+        <button type="button" class="btn sec2" id="pscan">Scan QR code</button>
+        <div><label class="l" for="pin">Or type the code</label><div class="prow"><input class="in" id="pin" maxlength="11" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="btn pri" id="pgo">Pair</button></div></div>
+      </div>
+    </div>
+    <div id="phave" class="pbox" hidden>
+      <p class="hint" style="margin:0">Changes travel straight between the two phones while Noted. is open on both. Planned emails stay private.</p>
+      <div><span class="l">Shared activities</span><div id="plist"></div></div>
+    </div>
+    <p class="hint pstat" id="pstat" role="status"></p>
+    <button class="btn" id="punpair" style="color:var(--warn)" hidden>Unpair</button>
+    <button class="btn pri" id="pclose">Close</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Undo</button></div>
 
 <!-- Each feature lives in its own file under js/. links.js is the shared layer that connects them. Order matters: core first, app last. -->
 <script src="js/core.js"></script>
 <script src="js/links.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/today.js"></script>
 <script src="js/notes.js"></script>
@@ -773,6 +810,7 @@ setSkin(s)})();
 <script src="js/emails.js"></script>
 <script src="js/alarms.js"></script>
 <script src="js/calendar.js"></script>
+<script src="js/partner.js"></script>
 <script src="js/native.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -12,6 +12,7 @@ function noteHTML(n){const lines=n.body.split('\n'),items=[],rest=[];
   if(n.audio)chips.push('<span class="chip acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</span>');
   const al=Links.alarmsFor(n).filter(a=>a.on);if(al.length)chips.push('<span class="chip acc">'+(al.length>1?al.length+' alarms':'Alarm '+esc(fmtT(al[0].time)))+'</span>');
   const em=Links.emailsFor(n).filter(m=>m.status!=='sent');if(em.length)chips.push('<span class="chip acc">'+(em.length>1?em.length+' emails':'Email')+'</span>');
+  if(Sync.shared('n',n))chips.unshift(shChip());
   tagsOf(n.body).forEach(t=>chips.push('<span class="chip">'+esc(t)+'</span>'));
   return '<article class="card n" data-id="'+esc(n.id)+'" style="--c:'+esc(n.color||'transparent')+'">'+(n.pinned?'<svg class="pin" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M11 15h2v6h-2z"/></svg>':'')+
    '<h3>'+esc(n.title||'Untitled')+'</h3>'+(rest.length?'<div class="body">'+esc(rest.join('\n'))+'</div>':'')+
@@ -48,7 +49,7 @@ function openNote(n){backTo=$('v-home').classList.contains('on')?'home':$('v-cal
   $('npin').setAttribute('aria-pressed',nPinned);$('ndel').hidden=!n;colorsUI();wc();
   draft={blob:null,audio:n?.audio||null,box:'nrec',hint:'nrechint'};$('nrechint').textContent='';recUI();
   $('nmeta').textContent=n?'Created '+new Date(n.created).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+' · edited '+ago(n.updated):'';
-  noteLinksUI();show('note');if(!n)setTimeout(()=>$('nt').focus(),50)}
+  shareNoteUI(!!n?.shared);noteLinksUI();show('note');if(!n)setTimeout(()=>$('nt').focus(),50)}
 $('nb').addEventListener('input',wc);
 $('npin').onclick=()=>{nPinned=!nPinned;$('npin').setAttribute('aria-pressed',nPinned)};
 function insert(txt){const ta=$('nb'),s=ta.selectionStart??ta.value.length;const pre=ta.value.slice(0,s),need=pre&&!pre.endsWith('\n')?'\n':'';ta.value=pre+need+txt+ta.value.slice(s);const p=(pre+need+txt).length;ta.focus();ta.setSelectionRange(p,p);wc()}
@@ -86,7 +87,7 @@ $('ncopy').onclick=()=>{const t=($('nt').value+'\n\n'+noteBody()).trim();try{nav
 async function saveNote(){const title=$('nt').value.trim(),body=noteBody();
   if(!title&&!body.trim()&&!draft.blob&&!draft.audio)return curNote||null;
   const n=curNote||{id:uid(),created:Date.now()};n.audio=await commitDraft(curNote?.audio);draft.blob=null;draft.audio=n.audio;
-  Object.assign(n,{title,body,pinned:nPinned,color:nColor,folder:$('nfolder').value,updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
+  Object.assign(n,{title,body,pinned:nPinned,color:nColor,folder:$('nfolder').value,shared:noteShared(),updated:Date.now()});if(!curNote)S.notes.push(n);curNote=n;save();return n}
 const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else if(backTo==='calendar'){show('calendar');renderCalendar()}else{show('folder');renderFolder()}};
 $('nsave').onclick=async()=>{stopVoice();await saveNote();leaveNote()};
 $('nback').onclick=$('nsave').onclick;
