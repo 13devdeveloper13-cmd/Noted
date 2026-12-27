@@ -19,7 +19,7 @@ const aGet=id=>idb?tx('audio','readonly',s=>s.get(id)):Promise.resolve(mem['a_'+
 const aSet=(id,b)=>idb?tx('audio','readwrite',s=>s.put(b,id)):(mem['a_'+id]=b,Promise.resolve());
 const aDel=id=>idb?tx('audio','readwrite',s=>s.delete(id)):(delete mem['a_'+id],Promise.resolve());
 const aHas=id=>idb?tx('audio','readonly',s=>s.count(id)).then(n=>n>0):Promise.resolve(('a_'+id) in mem);
-let S={notes:[],alarms:[],folders:[],docs:[],emails:[],accounts:[],log:{},goal:5};
+let S={notes:[],alarms:[],folders:[],docs:[],emails:[],accounts:[],reqs:[],log:{},goal:5};
 /* onSave: the Android app hooks in here to keep the phone's alarm schedule in step. onShare: partner.js sends changes from here */
 const save=()=>{const p=kvSet('app2',S);if(window.onSave)onSave();if(window.onShare)onShare();return p};
 

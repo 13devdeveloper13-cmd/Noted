@@ -7,8 +7,12 @@
    How it works: scan() compares what is shared now with S.sync.items and gives anything that changed a new
    version t, so no other module has to report its edits or deletes. The highest version wins.
    S.sync.items[id]={k:kind,t:version,s:version the partner has,h:hash,root:id that shares it}
-   S.sync.tombs[id]={k,t,s,un}   deleted for both; un = only stopped sharing, both keep their copy */
-const SK={f:'folders',n:'notes',d:'docs',a:'alarms'};
+   S.sync.tombs[id]={k,t,s,un}   deleted for both; un = only stopped sharing, both keep their copy
+
+   Deleting something shared needs the other person's yes. The delete buttons call askDelete(), which adds a request
+   to S.reqs ({id,target,k,by,state:'ask'|'no'}) that travels like any other item. The other phone deletes on yes and
+   answers 'no' on keep. A delete that arrives without our own request is not accepted: apply() sends the item back. */
+const SK={f:'folders',n:'notes',d:'docs',a:'alarms',r:'reqs'};
 const Sync={
   on:()=>!!S.partner,
   find:(k,id)=>S[SK[k]].find(x=>x.id===id),
@@ -21,6 +25,7 @@ const Sync={
     if(k==='f')return Sync.folderRoot(x.id);
     if(k==='d')return Sync.folderRoot(x.folder);
     if(k==='n')return Sync.folderRoot(x.folder)||(x.shared?x.id:'');
+    if(k==='r')return Sync.root(x.k,Sync.find(x.k,x.target));
     if(k==='a')return x.quick?'':Sync.folderRoot(Links.activityOf(x))||Sync.root('n',Links.note(x.noteId));
     return ''},
   shared:(k,x)=>!!Sync.root(k,x),
@@ -32,6 +37,7 @@ const Sync={
     if(k==='f')return{name:x.name,color:x.color,icon:x.icon||'',pic:x.pic||'',parent:own?'':x.parent||'',created:x.created||0,shared:own};
     if(k==='n')return{title:x.title,body:x.body,color:x.color||'',audio:x.audio||'',created:x.created,folder:own?null:x.folder,shared:!!x.shared};
     if(k==='d')return{name:x.name,type:x.type,size:x.size,blob:x.blob,added:x.added,folder:x.folder};
+    if(k==='r')return{target:x.target,k:x.k,by:x.by,state:x.state};
     return{label:x.label||'',time:x.time,days:x.days||[],at:x.days&&x.days.length?0:x.at||0,on:Sync.theirs(x)?!!x.oon:!!x.on,by:x.by,item:x.item||'',
       noteId:Sync.shared('n',Links.note(x.noteId))?x.noteId:'',folder:x.folder&&Sync.folderRoot(x.folder)?x.folder:''}},
   hash(p){const s=JSON.stringify(p);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36)},
@@ -45,14 +51,14 @@ const Sync={
     if(a.on&&!a.days.length&&!a.snoozeAt){const d=new Date(a.at||0);if(!a.at||a.at<now||pad(d.getHours())+':'+pad(d.getMinutes())!==a.time)a.at=nextAt(a)}})},
 
   /* give a version to every local change since last time. true if there was one */
-  scan(){if(!S.partner)return false;Sync.stampAlarms();const y=S.sync,cur=Sync.current();let ch=false;
+  scan(){if(!S.partner)return false;S.reqs=S.reqs.filter(q=>Sync.shared('r',q));Sync.stampAlarms();const y=S.sync,cur=Sync.current();let ch=false;
     for(const[id,{k,x,root}]of cur){const h=Sync.hash(Sync.payload(k,x,root)),r=y.items[id];
       if(!r){y.items[id]={k,h,root,t:Sync.tick(),s:0};delete y.tombs[id];ch=true}
       else{r.root=root;if(r.h!==h){r.h=h;r.t=Sync.tick();ch=true}}}
     const gone=Object.keys(y.items).filter(id=>!cur.has(id)).map(id=>[id,y.items[id],Sync.find(y.items[id].k,id)]);
     const kept=new Set(gone.filter(([,,x])=>x).map(([,r])=>r.root));
     for(const[id,r,x]of gone){const rootOn=r.root!==id&&cur.has(r.root);
-      if(x?r.root===id||rootOn:true)y.tombs[id]={k:r.k,t:Sync.tick(),s:0,un:x?!rootOn:r.k==='f'&&r.root===id&&kept.has(id)};
+      if(x?r.root===id||rootOn:true)y.tombs[id]={k:r.k,t:Sync.tick(),s:0,un:r.k!=='r'&&(!!x||r.k==='f'&&r.root===id&&kept.has(id))};
       delete y.items[id];ch=true}
     return ch},
   /* after a merge: what is here now is the agreed state, not a new local change */
@@ -78,8 +84,23 @@ const Sync={
     const voice=n.audio&&(!p||p.audio!==n.audio)?n.audio:null;if(voice)n.audio=null;
     S.notes.push({...n,id:uid(),title:(n.title||'Untitled')+' (my version)',shared:false,audio:voice,updated:Date.now()})},
 
+  /* ---- deletion requests ---- */
+  reqFor:id=>S.reqs.find(q=>q.target===id),
+  /* true if the item is shared: it stays for now, and the partner is asked */
+  askDelete(k,x){if(!Sync.shared(k,x))return false;const q=Sync.reqFor(x.id);
+    if(q&&q.by!==S.me.id&&q.state==='ask'){Sync.remove(q);return true}/* both want it gone */
+    if(q)Object.assign(q,{by:S.me.id,state:'ask'});else S.reqs.push({id:'r'+x.id,target:x.id,k,by:S.me.id,state:'ask'});return true},
+  /* a request covers the item and, for an activity, everything inside it */
+  covers(q){const x=Sync.find(q.k,q.target);if(!x)return[];const out=[[q.k,x]];
+    if(q.k==='f'){const fam=Links.family(x.id),has=i=>fam.includes(Links.activityOf(i));
+      S.folders.forEach(f=>f!==x&&fam.includes(f.id)&&out.push(['f',f]));S.notes.forEach(n=>has(n)&&out.push(['n',n]));S.docs.forEach(d=>fam.includes(d.folder)&&out.push(['d',d]));S.alarms.forEach(a=>has(a)&&out.push(['a',a]))}
+    return out},
+  /* the partner's request is approved: delete here, which then deletes there */
+  remove(q){Sync.scan();for(const[k,x]of Sync.covers(q).reverse())Sync.drop(k,x);S.reqs=S.reqs.filter(r=>r!==q);save()},
+
   /* merge what the partner sent. Returns {ack:[[id,t]], news:number of changes} */
-  apply(m){Sync.scan();const y=S.sync,ack=[];let news=0;
+  apply(m){Sync.scan();const y=S.sync,ack=[],moved=[];let news=0;
+    const agreed=new Set(S.reqs.filter(q=>q.by===S.me.id&&q.state==='ask').flatMap(q=>Sync.covers(q).map(([,x])=>x.id)));
     const newer=(id,t)=>{ack.push([id,t]);const mine=Math.max(y.items[id]?.t||0,y.tombs[id]?.t||0);y.clock=Math.max(y.clock,Math.floor(t/2));return t>mine};
     const ok=e=>e&&SK[e.k]&&typeof e.id==='string'&&/^[\w-]{1,40}$/.test(e.id)&&Number.isSafeInteger(e.t)&&e.t>0;
     for(const e of m.items||[]){if(!ok(e)||!e.p||!newer(e.id,e.t))continue;
@@ -87,9 +108,12 @@ const Sync={
       Sync.put(e.k,e.id,x,p);delete y.tombs[e.id];y.items[e.id]={k:e.k,t:e.t,s:e.t,h:'',root:''};news++}
     for(const e of m.tombs||[]){if(!ok(e)||!newer(e.id,e.t))continue;
       const x=Sync.find(e.k,e.id);if(x){news++;
-        if(e.un)x.shared=false;
+        if(e.un){x.shared=false;moved.push([e.k,x])}
+        else if(e.k!=='r'&&!agreed.has(e.id)){if(y.items[e.id])Object.assign(y.items[e.id],{t:Sync.tick(),s:0});continue}
         else{if(e.k==='n')Sync.keepMine(x,y.items[e.id]||{t:0,s:0});Sync.drop(e.k,x)}}
       delete y.items[e.id];y.tombs[e.id]={k:e.k,t:e.t,s:e.t,un:!!e.un}}
+    /* the partner took it out of what we share: ours becomes a private copy in Drafts */
+    for(const[k,x]of moved)if(Sync.shared(k,x)){if(k==='f')x.parent='';else x.folder='';if(k==='a')x.noteId=''}
     Sync.settle();return{ack,news}},
   drop(k,x){const l=S[SK[k]];l.splice(l.indexOf(x),1);
     if(k==='d')aDel(x.blob);if(k==='n'&&x.audio)aDel(x.audio);
@@ -106,6 +130,7 @@ const Sync={
   clean(k,p){const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',id=v=>typeof v==='string'&&/^[\w-]{1,40}$/.test(v)?v:'',num=v=>Number.isFinite(v)&&v>=0?v:0,col=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'';
     if(k==='f')return{name:str(p.name,80)||'Shared',color:col(p.color)||FCOL[0],icon:/^[a-z0-9-]{1,40}$/.test(p.icon)?p.icon:'',pic:typeof p.pic==='string'&&p.pic.length<2e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.pic)?p.pic:'',parent:id(p.parent),created:num(p.created),shared:p.shared===true};
     if(k==='n')return{title:str(p.title,200),body:str(p.body,1e6),color:col(p.color),audio:id(p.audio)||null,created:num(p.created)||Date.now(),updated:Math.min(num(p.updated)||Date.now(),Date.now()),folder:p.folder===null?null:id(p.folder),shared:p.shared===true};
+    if(k==='r')return{target:id(p.target),k:['f','n','d','a'].includes(p.k)?p.k:'n',by:id(p.by),state:p.state==='no'?'no':'ask'};
     if(k==='d')return{name:str(p.name,300)||'Document',type:str(p.type,120),size:num(p.size),blob:id(p.blob),added:num(p.added),folder:id(p.folder)};
     return{label:str(p.label,120),time:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)?p.time:'09:00',days:Array.isArray(p.days)?[...new Set(p.days.filter(d=>Number.isInteger(d)&&d>=0&&d<7))]:[],at:num(p.at),on:p.on===true,by:id(p.by),item:str(p.item,500),noteId:id(p.noteId),folder:id(p.folder)}},
 

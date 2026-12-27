@@ -50,7 +50,7 @@ Two phones pair once, with an 8-character code that works once and for 10 minute
 - **Calendar:** each person keeps one calendar. Shared appointments are teal and say who they are shared with, and the Shared filter shows only those.
 - **Reminders** from your partner show in your lists and calendar, but ring on your phone only if you switch them on.
 - **Changes made apart** are merged the next time both apps are open. The newest version wins, and if you both edited the same note, the other text is kept as a second note.
-- **Deleting** something shared deletes it for both. Turning sharing off, or unpairing, leaves both with a copy.
+- **Deleting** something shared needs both people: the other one gets a request on Home and chooses Delete or Keep, and nothing is removed until they agree. Turning sharing off, moving an item out of a shared activity, or unpairing leaves both with a copy.
 
 Limits: both apps must be open at the same time to exchange changes, one partner at a time, and files up to 200 MB. To introduce the phones the app uses the free public PeerJS server, which stores no notes or files. On networks that block direct traffic the encrypted data passes through its relay. A server of our own would be needed to deliver changes while the other phone is closed.
 

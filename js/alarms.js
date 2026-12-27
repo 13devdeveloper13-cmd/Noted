@@ -21,7 +21,7 @@ const inTxt=t=>{if(!t)return '';const mins=Math.round((t-Date.now())/60000);if(m
 function alarmCard(a){const rg=a.ring&&a.ring.kind!=='none'?'<span class="chip">'+esc(a.ring.kind==='file'?(a.ring.name||'My song'):(TONES.find(t=>t.k===a.ring.id)||{n:'Tone'}).n)+'</span>':'';const nt=S.notes.find(n=>n.id===a.noteId),na=a.on?nextAt(a):null;
     return '<article class="card a'+(a.on?'':' off')+'" data-id="'+esc(a.id)+'"><div><div class="tm">'+esc(fmtT(a.time))+'</div><div class="lb">'+esc(a.label||'Alarm')+'</div>'+
     '<div class="rp">'+esc(repText(a.days))+(na?' · '+esc(inTxt(na)):'')+(a.snoozeAt&&a.snoozeAt>Date.now()?' · snoozed':'')+'</div>'+
-    '<div class="meta" style="margin-top:6px">'+(Sync.shared('a',a)?shChip(Sync.theirs(a)?'From '+S.partner.name:''):'')+rg+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+(a.item?'<span class="chip">☐ '+esc(a.item)+'</span>':'')+
+    '<div class="meta" style="margin-top:6px">'+(Sync.reqFor(a.id)?.state==='ask'?'<span class="chip">Deletion asked</span>':'')+(Sync.shared('a',a)?shChip(Sync.theirs(a)?'From '+S.partner.name:''):'')+rg+(a.voice||(nt&&nt.audio)?'<span class="chip acc">Voice</span>':'')+(nt?'<span class="chip">'+esc(nt.title||'Note')+'</span>':'')+(a.item?'<span class="chip">☐ '+esc(a.item)+'</span>':'')+
     LAYERS.filter(l=>(a.mix||{})[l.k]>0).slice(0,3).map(l=>'<span class="chip">'+l.n+'</span>').join('')+'</div></div>'+
     '<label class="tg"><input type="checkbox" data-tg'+(a.on?' checked':'')+' aria-label="Alarm on"></label></article>'}
 /* alarms and reminders, grouped by the activity they belong to, each group in time order */
@@ -68,7 +68,7 @@ const leaveAlarm=()=>{if(aBack==='home'){show('home');renderHome()}else if(aBack
 $('acancel').onclick=$('aback').onclick=()=>{stopAll();leaveAlarm()};
 $('asave').onclick=async()=>{readEd();stopAll();ed.voice=await commitDraft(curA?.voice);
   const a=curA||{id:uid()};Object.assign(a,ed,{updated:Date.now(),on:true,snoozeAt:null,lastKey:a.lastKey||''});if(!curA)S.alarms.push(a);save();renderAlarms();leaveAlarm();toast('Alarm set for '+inTxt(nextAt(a)))};
-$('adel').onclick=()=>{const a=curA;if(!a)return;stopAll();const i=S.alarms.indexOf(a);S.alarms.splice(i,1);save();leaveAlarm();
+$('adel').onclick=()=>{const a=curA;if(!a)return;stopAll();if(askDelete('a',a))return leaveAlarm();const i=S.alarms.indexOf(a);S.alarms.splice(i,1);save();leaveAlarm();
   toast('Alarm deleted',()=>{S.alarms.splice(i,0,a);save();refresh()});setTimeout(()=>{if(!S.alarms.includes(a)&&a.voice)aDel(a.voice)},6000)};
 
 /* ---------- ringing ---------- */

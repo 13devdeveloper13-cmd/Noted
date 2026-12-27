@@ -68,18 +68,27 @@ const step=t=>console.log('ok  '+t);
   /* both edit while apart */
   const offline=async(p,v)=>{await p.evaluate(v=>v?localStorage.setItem('off','1'):localStorage.removeItem('off'),v);await p.reload();await p.waitForFunction(()=>S.seedCleared&&S.me)};
   await offline(B,true);await until(A,()=>!Partner.online);
-  await A.evaluate(()=>{Links.note('npack').body+='\n[ ] Adapter';S.notes=S.notes.filter(n=>n.id!=='ndin');save()});
+  await A.evaluate(()=>{Links.note('npack').body+='\n[ ] Adapter';askDelete('n',Links.note('ndin'))});
   await B.evaluate(()=>{Links.note('npack').body+='\n[ ] Sunscreen';S.notes.push({id:'nb',folder:'ftrip',title:'From Sam',body:'',created:1,updated:1,pinned:false,color:'',audio:null});save()});
   await A.waitForTimeout(700);await offline(B,false);
-  for(const p of[A,B])await until(p,()=>S.notes.some(n=>n.id==='nb')&&!Links.note('ndin')&&S.notes.some(n=>n.title==='Packing (my version)'));
+  for(const p of[A,B])await until(p,()=>S.notes.some(n=>n.id==='nb')&&Sync.reqFor('ndin')&&S.notes.some(n=>n.title==='Packing (my version)'));
   const texts=await Promise.all([A,B].map(p=>p.evaluate(()=>S.notes.filter(n=>n.folder==='ftrip').map(n=>n.title+n.body).sort())));
   assert.deepEqual(texts[0],texts[1]);assert(/Adapter/.test(texts[0].join())&&/Sunscreen/.test(texts[0].join()));step('changes made apart merge, and neither version of a note edited on both is lost');
 
   /* nothing keeps bouncing between the phones once they agree */
   await A.waitForTimeout(1500);const v=p=>p.evaluate(()=>JSON.stringify([S.sync.clock,Sync.pending()])),v1=await v(A),w1=await v(B);await A.waitForTimeout(1500);assert.equal(await v(A),v1);assert.equal(await v(B),w1);assert(v1.endsWith('null]')&&w1.endsWith('null]'));step('quiet when in step');
 
-  /* undo of a delete brings it back for both */
-  await A.evaluate(()=>{window._n=Links.note('nb');S.notes.splice(S.notes.indexOf(_n),1);save()});await until(B,()=>!Links.note('nb'));await A.evaluate(()=>{S.notes.push(_n);save()});await until(B,()=>!!Links.note('nb'));step('delete and undo reach the partner');
+  /* deleting needs the other person's yes. Alex asked for the dinner note while Sam was away */
+  const home=p=>p.evaluate(()=>{show('home');renderHome()});await home(A);await home(B);
+  assert(await A.evaluate(()=>!!Links.note('ndin'))&&await B.evaluate(()=>!!Links.note('ndin')));await shot(A,'8-asked');await shot(B,'9-request');
+  await B.click('[data-rq=keep]');await until(A,()=>Sync.reqFor('ndin')?.state==='no');await A.click('[data-rq=drop]');await until(B,()=>!S.reqs.length);assert(await B.evaluate(()=>!!Links.note('ndin')));step('a deletion waits for the partner, who can keep the item');
+  await A.evaluate(()=>openNote(Links.note('nb')));await A.click('#ndel');await until(B,()=>document.querySelector('[data-rq=yes]'));assert(await A.evaluate(()=>!!Links.note('nb')));
+  await B.click('[data-rq=yes]');for(const p of[A,B])await until(p,()=>!Links.note('nb')&&!S.reqs.length);step('it is deleted for both once the partner agrees');
+  await A.evaluate(()=>askDelete('d',S.docs[0]));await until(B,()=>S.reqs.length===1);await home(A);await A.click('[data-rq=drop]');await until(B,()=>!S.reqs.length);step('a request can be cancelled');
+  await A.evaluate(()=>{S.notes=S.notes.filter(n=>n.id!=='npack');save()});await until(A,()=>!!Links.note('npack'));assert(await B.evaluate(()=>!!Links.note('npack')));step('a delete nobody agreed to is refused and the item comes back');
+  await B.evaluate(()=>{openFolder('fsub');openSheet(fObj('fsub'))});await B.click('#shd');await shot(B,'10-folder');await B.click('#dsall');await home(A);await until(A,()=>document.querySelector('[data-rq=yes]'));await A.click('[data-rq=yes]');
+  for(const p of[A,B])await until(p,()=>!Links.activity('fsub')&&!S.docs.some(d=>d.id==='ximg')&&S.docs.some(d=>d.id==='xbig')&&!S.reqs.length);step('a shared sub-folder is deleted with its content after a yes');
+  await A.evaluate(()=>{Links.note('ndin').folder='fpriv';save()});await until(B,()=>Links.note('ndin').folder==='');assert.equal(await B.evaluate(()=>Sync.shared('n',Links.note('ndin'))),false);step('moving an item out of a shared activity leaves the partner a private copy');
 
   /* stop sharing: both keep a copy */
   await A.evaluate(()=>{show('home');renderHome()});await A.click('#hpair');await A.click('[data-sf=ftrip]');await until(B,()=>S.folders.some(f=>f.id==='ftrip')&&!Links.activity('ftrip').shared);
