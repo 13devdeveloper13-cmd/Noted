@@ -12,7 +12,7 @@ function noteHTML(n){const lines=n.body.split('\n'),items=[],rest=[];
   if(n.audio)chips.push('<span class="chip acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</span>');
   const al=Links.alarmsFor(n).filter(a=>a.on);if(al.length)chips.push('<span class="chip acc">'+(al.length>1?al.length+' alarms':'Alarm '+esc(fmtT(al[0].time)))+'</span>');
   const em=Links.emailsFor(n).filter(m=>m.status!=='sent');if(em.length)chips.push('<span class="chip acc">'+(em.length>1?em.length+' emails':'Email')+'</span>');
-  if(Sync.shared('n',n))chips.unshift(shChip());
+  if(Sync.shared('n',n))chips.unshift(shChip());if(Sync.reqFor(n.id)?.state==='ask')chips.push('<span class="chip">Deletion asked</span>');
   tagsOf(n.body).forEach(t=>chips.push('<span class="chip">'+esc(t)+'</span>'));
   return '<article class="card n" data-id="'+esc(n.id)+'" style="--c:'+esc(n.color||'transparent')+'">'+(n.pinned?'<svg class="pin" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M11 15h2v6h-2z"/></svg>':'')+
    '<h3>'+esc(n.title||'Untitled')+'</h3>'+(rest.length?'<div class="body">'+esc(rest.join('\n'))+'</div>':'')+
@@ -91,7 +91,7 @@ async function saveNote(){const title=$('nt').value.trim(),body=noteBody();
 const leaveNote=()=>{if(backTo==='home'){show('home');renderHome()}else if(backTo==='calendar'){show('calendar');renderCalendar()}else{show('folder');renderFolder()}};
 $('nsave').onclick=async()=>{stopVoice();await saveNote();leaveNote()};
 $('nback').onclick=$('nsave').onclick;
-$('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();leaveNote();
+$('ndel').onclick=()=>{const n=curNote;if(!n)return;stopVoice();if(askDelete('n',n))return leaveNote();const i=S.notes.indexOf(n);S.notes.splice(i,1);save();leaveNote();
   toast('Note deleted',()=>{S.notes.splice(i,0,n);save();renderNotes();renderHome()});setTimeout(()=>{if(!S.notes.includes(n)&&n.audio)aDel(n.audio)},6000)};
 $('nalarm').onclick=async()=>{const n=await saveNote();if(!n){toast('Write something first');return}openAlarm(null,n)};
 

@@ -296,6 +296,7 @@ nav svg{width:22px;height:22px}
 .pcam{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1}.pcam video{width:100%;height:100%;object-fit:cover;display:block}
 .prow{display:grid;grid-template-columns:1fr auto;gap:8px}.prow .in{text-transform:uppercase}.pstat{margin:0;min-height:1.4em}.pstat.bad{color:var(--warn)}
 #plist .sw{justify-content:space-between;gap:12px}#plist .sw span{overflow-wrap:anywhere}
+.rq{display:grid;gap:10px;padding:12px 14px;margin-bottom:10px;border-left:5px solid var(--shared)!important}.rq p{margin:0;overflow-wrap:anywhere}.rq .row2{gap:8px}
 .cev{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;margin-bottom:8px;color:var(--ink);border-left:5px solid var(--c)!important}
 .cev .ct{flex:none;width:64px;font-family:var(--hud);font-size:15px}
 .cev .cb{flex:1;min-width:0;display:flex;flex-direction:column}.cev .cb b{font-weight:600;overflow-wrap:anywhere}.cev .cb small{color:var(--soft);font-size:13px}
@@ -551,6 +552,7 @@ setSkin(s)})();
     </div>
   </div>
   <div class="search" id="hsbox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="hq" type="search" placeholder="Search all notes" aria-label="Search all notes"></div>
+  <div id="hreq"></div>
   <div id="hres"></div>
   <div id="hfold">
     <div class="cloud" id="folders"></div>

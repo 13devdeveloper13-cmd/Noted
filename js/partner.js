@@ -130,7 +130,7 @@ const hooks={
 function keep(alarms){if(alarms&&window.onSave)onSave();return kvSet('app2',S)}
 function push(){if(!link)return;const p=Sync.pending();if(p)link.send({q:'put',j:JSON.stringify(p)})}
 let shT=null;
-window.onShare=()=>{if(!S.partner)return;clearTimeout(shT);shT=setTimeout(()=>{if(!S.partner)return;if(Sync.scan())keep();push()},400)};
+window.onShare=()=>{if(!S.partner)return;clearTimeout(shT);shT=setTimeout(()=>{if(!S.partner)return;if(Sync.scan())keep();push()},120)};
 
 /* ---- files, one at a time ---- */
 let incoming=null;
@@ -164,8 +164,23 @@ let rdT=null;
 /* hold still while a finger is down, so a tap never lands on something that just moved */
 function redraw(){clearTimeout(rdT);rdT=setTimeout(()=>{if(ringing)ringNoteUI(ringing);refresh();if($('psheet').classList.contains('on'))pairUI()},60)}
 
+/* ---- deleting something shared: ask first ---- */
+const KN={f:'activity',n:'note',d:'document',a:'reminder'};
+const reqName=q=>{const x=Sync.find(q.k,q.target);return KN[q.k]+' "'+(x&&(x.title||x.name||x.label)||'Untitled')+'"'};
+window.askDelete=(k,x)=>{const both=S.partner&&Sync.reqFor(x.id)?.by===S.partner.dev&&Sync.reqFor(x.id).state==='ask',name=KN[k];if(!Sync.askDelete(k,x))return false;save();
+  setTimeout(()=>{refresh();toast(both?'You both agreed. The '+name+' is deleted.':'Asked '+S.partner.name+'. The '+name+' stays until they agree.')});return true};
+window.renderReqs=()=>{const box=$('hreq');if(!S.partner||!S.reqs.length){box.innerHTML='';return}const who=esc(S.partner.name);
+  box.innerHTML=S.reqs.filter(q=>Sync.find(q.k,q.target)).map(q=>{const mine=q.by===S.me.id,no=q.state==='no',b=(a,t,c)=>'<button type="button" class="btn'+(c||'')+'" data-rq="'+a+'" data-id="'+esc(q.id)+'">'+t+'</button>';if(no&&!mine)return '';
+    return '<div class="card rq"><p>'+(no?who+' wants to keep the '+esc(reqName(q))+'.':mine?'Waiting for '+who+' to agree to delete the '+esc(reqName(q))+'.':'<b>'+who+'</b> wants to delete the '+esc(reqName(q))+(q.k==='f'?' and everything in it':'')+'.')+'</p>'+
+      (no?b('drop','OK'):mine?b('drop','Cancel request'):'<div class="row2">'+b('keep','Keep')+b('yes','Delete',' pri')+'</div>')+'</div>'}).join('')};
+$('hreq').addEventListener('click',e=>{const b=e.target.closest('[data-rq]'),q=b&&S.reqs.find(r=>r.id===b.dataset.id);if(!q)return;const n=reqName(q);
+  if(b.dataset.rq==='yes'){Sync.remove(q);toast('Deleted the '+n)}else if(b.dataset.rq==='keep'){q.state='no';save();toast('Kept. '+S.partner.name+' will see that.')}else{S.reqs=S.reqs.filter(r=>r!==q);save()}
+  refresh()});
+/* tell the person about a new request, whatever screen they are on */
+Sync.onPut=(k,x)=>{if(k!=='r')return;const mine=x.by===S.me.id;if(mine&&x.state==='no')toast(S.partner.name+' wants to keep the '+reqName(x));else if(!mine&&x.state==='ask')toast(S.partner.name+' asks to delete the '+reqName(x)+'. Answer on Home.')};
+
 /* ---- unpair ---- */
-function forget(){drop();S.partner=null;S.sync=Sync.newState();S.folders.forEach(f=>f.shared=false);S.notes.forEach(n=>n.shared=false);S.alarms.forEach(a=>{delete a.by;delete a.oon});Partner.waiting=new Set();save();pairUI();refresh()}
+function forget(){drop();S.partner=null;S.reqs=[];S.sync=Sync.newState();S.folders.forEach(f=>f.shared=false);S.notes.forEach(n=>n.shared=false);S.alarms.forEach(a=>{delete a.by;delete a.oon});Partner.waiting=new Set();save();pairUI();refresh()}
 let sure=0;
 $('punpair').onclick=async()=>{if(Date.now()-sure>4000){sure=Date.now();$('punpair').textContent='Tap again to unpair. Both keep a copy.';setTimeout(pairUI,4100);return}
   sure=0;if(link){link.send({q:'bye'});await link.drain();await wait(200)}forget();toast('Unpaired')};

@@ -24,7 +24,7 @@ function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/
   return '<button class="bub fl'+(pic?' pic':'')+(ico?' ico':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+(ico?';--ico:'+icoURL(ico).replace(/"/g,"'"):'')+'">'+
    (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
    '<b>'+esc(name)+'</b>'+(row||fo&&Sync.shared('f',fo)?'<span class="row3">'+(fo&&Sync.shared('f',fo)?'<i class="shr" title="Shared">'+SHI+(small?'':'Shared')+'</i>':'')+row+'</span>':'<small>Empty</small>')+'</button>'}
-function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;
+function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;renderReqs();
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
   else $('hres').innerHTML='';
@@ -52,7 +52,7 @@ function renderFolder(){const id=curF,f=fObj(id);const fv=$('fav'),fi=f&&!f.pic&
   const has=Links.itemsIn(id);kindsUI(has);const k=kindF,see=x=>!k||k===x;
   $('fsubs').hidden=!!k;
   const docs=see('docs')?has.docs.sort((a,b)=>b.added-a.added):[];
-  $('fdocs').innerHTML=docs.length?'<div class="sec"><h2>Documents</h2><span>'+docs.length+'</span></div>'+docs.map(d=>'<div class="card rw" data-doc="'+esc(d.id)+'"><span class="ic2">'+(thumbs[d.id]?'<img alt="" src="'+thumbs[d.id]+'">':ICDOC)+'</span><span class="tx"><b>'+esc(d.name)+'</b><small>'+esc(Partner.waiting.has(d.blob)?'Waiting for the file from '+(S.partner?.name||'your partner'):fmtSize(d.size)+' · '+ago(d.added))+'</small></span><button class="mini warn" data-ddel="'+esc(d.id)+'">Remove</button></div>').join(''):'';
+  $('fdocs').innerHTML=docs.length?'<div class="sec"><h2>Documents</h2><span>'+docs.length+'</span></div>'+docs.map(d=>'<div class="card rw" data-doc="'+esc(d.id)+'"><span class="ic2">'+(thumbs[d.id]?'<img alt="" src="'+thumbs[d.id]+'">':ICDOC)+'</span><span class="tx"><b>'+esc(d.name)+'</b><small>'+esc(Partner.waiting.has(d.blob)?'Waiting for the file from '+(S.partner?.name||'your partner'):fmtSize(d.size)+' · '+ago(d.added)+(Sync.reqFor(d.id)?.state==='ask'?' · Deletion asked':''))+'</small></span><button class="mini warn" data-ddel="'+esc(d.id)+'">Remove</button></div>').join(''):'';
   const ms=id&&see('emails')?has.emails.sort((a,b)=>(a.status==='sent')-(b.status==='sent')||a.at-b.at):[];
   $('fmails').innerHTML=ms.length?'<div class="sec"><h2>Planned emails</h2><span>'+ms.filter(m=>m.status!=='sent').length+' to send</span></div>'+ms.map(m=>{const ac=S.accounts.find(x=>x.id===m.account);
     return '<div class="card rw" data-mail="'+esc(m.id)+'"'+(m.status==='sent'?' style="opacity:.6"':'')+'><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="tx"><b>'+esc(m.subject||'(no subject)')+'</b><small>'+esc((m.status==='sent'?'Sent · ':'')+'To '+(m.to||'?')+' · '+new Date(m.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(ac?' · '+ac.provider:''))+'</small></span></div>'}).join(''):'';
@@ -69,7 +69,7 @@ $('frem').onclick=()=>openAlarm(null,null,curF);
 const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
 $('fdoc').onclick=()=>docIn.click();
 docIn.addEventListener('change',async()=>{const fs=[...docIn.files];docIn.value='';for(const f of fs){const bid='d'+uid();await aSet(bid,f);S.docs.push({id:'x'+uid(),folder:curF,name:f.name,type:f.type||'',size:f.size,blob:bid,added:Date.now()})}save();renderFolder();if(fs.length)toast(fs.length===1?'Document added':fs.length+' documents added')});
-$('fdocs').addEventListener('click',async e=>{const del=e.target.closest('[data-ddel]');if(del){const d=S.docs.find(x=>x.id===del.dataset.ddel);if(!d)return;const i=S.docs.indexOf(d);S.docs.splice(i,1);save();renderFolder();
+$('fdocs').addEventListener('click',async e=>{const del=e.target.closest('[data-ddel]');if(del){const d=S.docs.find(x=>x.id===del.dataset.ddel);if(!d||askDelete('d',d))return;const i=S.docs.indexOf(d);S.docs.splice(i,1);save();renderFolder();
     toast('Document removed',()=>{S.docs.splice(i,0,d);save();renderFolder()});setTimeout(()=>{if(!S.docs.includes(d))aDel(d.blob)},6000);return}
   const r=e.target.closest('[data-doc]');if(!r)return;const d=S.docs.find(x=>x.id===r.dataset.doc);if(!d)return;const b=await aGet(d.blob);if(!b){toast(Partner.waiting.has(d.blob)?'Not here yet. Keep Noted. open on both phones to receive it.':'File not found on this device');return}
   const url=URL.createObjectURL(b);$('pvname').textContent=d.name;$('pvopen').href=url;
@@ -112,16 +112,18 @@ const closeDel=()=>$('delsheet').classList.remove('on');
 $('shd').onclick=()=>{const f=shF;if(!f)return;delF=f;const h=Links.itemsIn(f.id,true),subs=Links.family(f.id).length-1;
   const parts=[[h.notes.length,'note'],[subs,'subfolder'],[h.docs.length,'document'],[h.alarms.length,'reminder'],[h.emails.length,'planned email']].filter(([n])=>n).map(([n,w])=>n+' '+w+(n===1?'':'s'));
   $('dst').textContent='Delete "'+f.name+'"?';
-  $('dsi').textContent=parts.length?'It holds '+parts.join(', ')+'. You can undo for a few seconds.':'This folder is empty.';if(Sync.shared('f',f))$('dsi').textContent+=' It is shared: deleting everything also deletes it for '+S.partner.name+'.';
+  $('dsi').textContent=parts.length?'It holds '+parts.join(', ')+'. You can undo for a few seconds.':'This folder is empty.';const sh=Sync.shared('f',f),up=sh&&Sync.folderRoot(f.parent);
   $('dskeep').hidden=!parts.length;$('dskeep').textContent='Delete folder, move its content to '+(f.parent&&fObj(f.parent)?fName(f.parent):'Drafts');
   $('dsall').textContent=parts.length?'Delete folder and everything in it':'Delete folder';
+  if(sh){$('dsi').textContent=(parts.length?'It holds '+parts.join(', ')+'. ':'')+'It is shared, so it is deleted for both of you once '+S.partner.name+' agrees.';
+    $('dsall').textContent='Ask '+S.partner.name+' to delete it';if(up)$('dskeep').hidden=true;else $('dskeep').textContent='Stop sharing and move my copy to Drafts'}
   closeSheet();$('delsheet').classList.add('on')};
 $('dsx').onclick=closeDel;$('delsheet').addEventListener('click',e=>{if(e.target.id==='delsheet')closeDel()});
 function afterDel(up){closeDel();if($('v-folder').classList.contains('on')&&!fObj(curF)){if(up&&fObj(up))openFolder(up);else{show('home');renderHome()}}else refresh()}
 $('dskeep').onclick=()=>{const f=delF;if(!f)return;const up=f.parent&&fObj(f.parent)?f.parent:'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id),me=S.emails.filter(m=>m.folder===f.id);
   mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up);mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);me.forEach(m=>m.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();afterDel(up);
   toast('Folder deleted. Its content moved to '+(up?fName(up):'Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);me.forEach(m=>m.folder=f.id);save();refresh()})};
-$('dsall').onclick=()=>{const f=delF;if(!f)return;const up=f.parent;const fam=Links.family(f.id),inFam=x=>fam.includes(Links.activityOf(x));
+$('dsall').onclick=()=>{const f=delF;if(!f)return;if(askDelete('f',f)){closeDel();return refresh()}const up=f.parent;const fam=Links.family(f.id),inFam=x=>fam.includes(Links.activityOf(x));
   const before={folders:S.folders,notes:S.notes,docs:S.docs,alarms:S.alarms,emails:S.emails};
   const gone={notes:S.notes.filter(inFam),docs:S.docs.filter(d=>fam.includes(d.folder||'')),alarms:S.alarms.filter(inFam),emails:S.emails.filter(inFam)};
   const goneN=new Set(gone.notes.map(n=>n.id));gone.alarms.push(...S.alarms.filter(a=>goneN.has(a.noteId)&&!gone.alarms.includes(a)));gone.emails.push(...S.emails.filter(m=>goneN.has(m.noteId)&&!gone.emails.includes(m)));
