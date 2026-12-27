@@ -1,0 +1,35 @@
+# Opens the web app as two phones, pairs them and checks that shared items arrive.
+name: Partner sharing
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pairing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          npm i --no-save --ignore-scripts playwright@1 peer@1.0.2
+          npx playwright install --with-deps --only-shell chromium
+      - name: Two phones, own matchmaking server
+        run: node scripts/pair-test.js
+      # The public server is not ours, so an outage there is reported but does not fail the build.
+      - name: Two phones, the public server the app uses
+        run: |
+          if timeout 200 node scripts/pair-test.js --live; then echo "::notice::pairing works through the public server"
+          else echo "::warning::pairing through the public server failed, see the log"; fi
