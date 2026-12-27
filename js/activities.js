@@ -15,15 +15,16 @@ function stats(id){const all=[];if(id){const st=[id];while(st.length){const x=st
   const inAll=v=>all.includes(v||'');
   return{n:S.notes.filter(n=>inAll(S.folders.some(f=>f.id===n.folder)?n.folder:'')).length,d:S.docs.filter(x=>inAll(x.folder)).length,k:all.length-1,
     r:id?S.alarms.filter(a=>a.on&&inAll(a.folder)).length:0,e:id?S.emails.filter(m=>m.status!=='sent'&&inAll(m.folder)).length:0}}
+const DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 const BURST='<svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l4 8 8-4-1 9 9 2-7 6 6 7-9 1 1 9-8-4-3 8-4-8-8 4 1-9-9-1 6-7-7-6 9-2-1-9 8 4z"/></svg>';
 function bubble(id,name,col,i,small){const fo=id?fObj(id):null,pic=fo&&fo.pic&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(fo.pic)?fo.pic:'',ico=!pic&&fo&&fo.icon&&icoFind(fo.icon)?fo.icon:'';
   const st=stats(id),tot=st.n+st.d+st.k+st.r+st.e,sz=small?Math.round(78+8*Math.sqrt(Math.min(tot,30))):Math.round(96+15*Math.sqrt(Math.min(tot,40)));
   const due=id?S.emails.some(m=>m.status==='due'||(m.status==='planned'&&m.at-Date.now()<864e5)&&[id,...kids(id).map(k=>k.id)].includes(m.folder)):false;
   const row=['n','d','r','e','k'].filter(k=>st[k]).slice(0,small?2:3).map(k=>'<i>'+MI[k]+st[k]+'</i>').join('');
   const dur=(5.5+(i*1.37)%3).toFixed(2);
-  return '<button class="bub fl'+(pic?' pic':'')+(ico?' ico':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+(ico?';--ico:'+icoURL(ico).replace(/"/g,"'"):'')+'">'+
+  return '<div class="act"><button class="bub fl'+(pic?' pic':'')+(ico?' ico':'')+(tot?'':' empty')+'" data-f="'+esc(id)+'" aria-label="'+esc(name)+', '+tot+' items" style="--c:'+esc(col)+';--s:'+sz+'px;animation-duration:'+dur+'s;animation-delay:-'+(i*1.7).toFixed(1)+'s'+(pic?';--img:url('+pic+')':'')+(ico?';--ico:'+icoURL(ico).replace(/"/g,"'"):'')+'">'+
    (tot&&!small?'<span class="cnt2">'+BURST+'<em>'+tot+'</em></span>':'')+(due?'<span class="ping" title="Email due soon"></span>':'')+
-   '<b>'+esc(name)+'</b>'+(row||fo&&Sync.shared('f',fo)?'<span class="row3">'+(fo&&Sync.shared('f',fo)?'<i class="shr" title="Shared">'+SHI+(small?'':'Shared')+'</i>':'')+row+'</span>':'<small>Empty</small>')+'</button>'}
+   '<b>'+esc(name)+'</b>'+(row||fo&&Sync.shared('f',fo)?'<span class="row3">'+(fo&&Sync.shared('f',fo)?'<i class="shr" title="Shared">'+SHI+(small?'':'Shared')+'</i>':'')+row+'</span>':'<small>Empty</small>')+'</button>'+(fo?'<button class="dots" data-menu="'+esc(id)+'" aria-haspopup="dialog" aria-label="Options for '+esc(name)+'">'+DOTS+'</button>':'')+'</div>'}
 function renderHome(){const q=hq.trim().toLowerCase();$('hfold').hidden=!!q;renderReqs();
   if(q){const r=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
     $('hres').innerHTML='<div class="sec"><h2>Results</h2><span>'+r.length+'</span></div>'+(r.length?r.map(noteHTML).join(''):'<div class="card empty"><h2>Nothing found</h2><p>No notes match this search.</p></div>')}
@@ -37,7 +38,7 @@ $('skin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
 $('qopen').onclick=()=>{qaSetMins(QA.mins);$('qsheet').classList.add('on')};
 $('qsheet').addEventListener('click',e=>{if(e.target.id==='qsheet'){stopRing();$('qsheet').classList.remove('on')}});
 $('hq').addEventListener('input',e=>{hq=e.target.value;renderHome()});
-$('folders').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
+$('folders').addEventListener('click',e=>{const m=e.target.closest('[data-menu]');if(m)return openMenu(m.dataset.menu);const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='+new')return openSheet();openFolder(b.dataset.f)});
 $('hres').addEventListener('click',e=>listClick(e,renderHome));
 const fObj=id=>S.folders.find(f=>f.id===id);
 function path(id){const out=[];let f=fObj(id),g=0;while(f&&f.parent&&g++<20){f=fObj(f.parent);if(f)out.unshift(f.name)}return out}
@@ -64,7 +65,7 @@ function kindsUI(has){const ks=KINDS.filter(([k])=>has[k].length);if(kindF&&!ks.
   $('fkinds').innerHTML=curF&&ks.length>1?['<button data-k="" aria-pressed="'+(!kindF)+'">All</button>',...ks.map(([k,n])=>'<button data-k="'+k+'" aria-pressed="'+(k===kindF)+'">'+n+' '+has[k].length+'</button>')].join(''):''}
 $('fkinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;renderFolder()}});
 $('fback').onclick=()=>{const f=fObj(curF);if(f&&f.parent&&fObj(f.parent))openFolder(f.parent);else{show('home');renderHome()}};
-$('fsubs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
+$('fsubs').addEventListener('click',e=>{const m=e.target.closest('[data-menu]');if(m)return openMenu(m.dataset.menu);const b=e.target.closest('[data-f]');if(b)openFolder(b.dataset.f)});
 $('frem').onclick=()=>openAlarm(null,null,curF);
 const docIn=document.createElement('input');docIn.type='file';docIn.multiple=true;docIn.hidden=true;document.body.appendChild(docIn);
 $('fdoc').onclick=()=>docIn.click();
@@ -106,30 +107,52 @@ const closeSheet=()=>$('sheet').classList.remove('on');
 $('shx').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('shs').onclick=()=>{const name=$('shn').value.trim();if(!name){$('shn').focus();return}
   if(shF){shF.updated=Date.now();shF.name=name;shF.color=shCol;shF.pic=shPic;shF.icon=shIco;shF.shared=folderShared();$('fname').textContent=name}else{const f={id:'f'+uid(),name,color:shCol,pic:shPic,icon:shIco,parent:shParent,shared:folderShared(),created:Date.now()};S.folders.push(f)}save();closeSheet();renderHome();if($('v-folder').classList.contains('on'))renderFolder();toast(shF?'Folder updated':'Folder "'+name+'" created')};
+/* the three dots on an activity: edit its name, share it with the partner, or delete it */
+let menuId='';
+const word=f=>f.parent&&fObj(f.parent)?'folder':'activity';
+const closeMenu=()=>$('actsheet').classList.remove('on');
+/* one sheet with three faces: the options, the name, and sharing */
+function menuPart(p){for(const k of['mopts','mname','mshare'])$(k).hidden=k!==p}
+function openMenu(id){const f=fObj(id);if(!f)return;menuId=id;$('mt').textContent=f.name;$('mdelt').textContent='Delete '+word(f);
+  $('msht').textContent=Sync.shared('f',f)?'Shared with '+S.partner.name:'Share';menuPart('mopts');$('actsheet').classList.add('on')}
+/* the menu works on an id, because the partner can remove the activity while the menu is open */
+const menuDo=fn=>()=>{const f=fObj(menuId);if(f)fn(f);else{closeMenu();toast('This activity is no longer here')}};
+$('mrename').onclick=menuDo(f=>{$('mt').textContent='Edit name';$('mn').value=f.name;menuPart('mname');$('mn').focus();$('mn').select()});
+const saveName=menuDo(f=>{const name=$('mn').value.trim();if(!name){$('mn').focus();return}closeMenu();if(name===f.name)return;f.name=name;f.updated=Date.now();save();refresh();toast('Name changed')});
+$('mns').onclick=saveName;$('mn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)saveName()});
+$('mmore').onclick=menuDo(f=>{closeMenu();openSheet(f)});
+$('mshareb').onclick=menuDo(f=>{if(!S.partner){closeMenu();return openPair(f.id)}
+  const up=Sync.folderRoot(f.parent),who=S.partner.name;$('mt').textContent=up||f.shared?'Shared with '+who:'Share "'+f.name+'"?';
+  $('mshi').textContent=up?'It is inside "'+fName(up)+'", which is shared. To stop, turn off sharing for "'+fName(up)+'".':f.shared?'If you stop sharing, '+who+' keeps a copy and later changes stay private.':who+' will see and can edit its notes, documents, images and reminders. Planned emails stay private.';
+  $('mshgo').hidden=!!up;$('mshgo').textContent=f.shared?'Stop sharing':'Share with '+who;$('mshgo').classList.toggle('pri',!f.shared);menuPart('mshare')});
+$('mshgo').onclick=menuDo(f=>{closeMenu();if(S.partner)shareActivity(f,!f.shared)});
+$('actdel').onclick=menuDo(f=>{closeMenu();openDelete(f)});
+document.querySelectorAll('#actsheet [data-close]').forEach(b=>b.onclick=closeMenu);$('actsheet').addEventListener('click',e=>{if(e.target.id==='actsheet')closeMenu()});
 /* delete a folder: either with everything in it, or keep its content by moving it one level up (or to Drafts) */
 let delF=null;
 const closeDel=()=>$('delsheet').classList.remove('on');
-$('shd').onclick=()=>{const f=shF;if(!f)return;delF=f;const h=Links.itemsIn(f.id,true),subs=Links.family(f.id).length-1;
+$('shd').onclick=()=>{if(shF)openDelete(shF)};
+function openDelete(f){delF=f;const w=word(f);const h=Links.itemsIn(f.id,true),subs=Links.family(f.id).length-1;
   const parts=[[h.notes.length,'note'],[subs,'subfolder'],[h.docs.length,'document'],[h.alarms.length,'reminder'],[h.emails.length,'planned email']].filter(([n])=>n).map(([n,w])=>n+' '+w+(n===1?'':'s'));
   $('dst').textContent='Delete "'+f.name+'"?';
-  $('dsi').textContent=parts.length?'It holds '+parts.join(', ')+'. You can undo for a few seconds.':'This folder is empty.';const sh=Sync.shared('f',f),up=sh&&Sync.folderRoot(f.parent);
-  $('dskeep').hidden=!parts.length;$('dskeep').textContent='Delete folder, move its content to '+(f.parent&&fObj(f.parent)?fName(f.parent):'Drafts');
-  $('dsall').textContent=parts.length?'Delete folder and everything in it':'Delete folder';
+  $('dsi').textContent=parts.length?'It holds '+parts.join(', ')+'. You can undo for a few seconds.':'This '+w+' is empty.';const sh=Sync.shared('f',f),up=sh&&Sync.folderRoot(f.parent);
+  $('dskeep').hidden=!parts.length;$('dskeep').textContent='Delete '+w+', move its content to '+(f.parent&&fObj(f.parent)?fName(f.parent):'Drafts');
+  $('dsall').textContent='Delete '+w+(parts.length?' and everything in it':'');
   if(sh){$('dsi').textContent=(parts.length?'It holds '+parts.join(', ')+'. ':'')+'It is shared, so it is deleted for both of you once '+S.partner.name+' agrees.';
     $('dsall').textContent='Ask '+S.partner.name+' to delete it';if(up)$('dskeep').hidden=true;else $('dskeep').textContent='Stop sharing and move my copy to Drafts'}
-  closeSheet();$('delsheet').classList.add('on')};
+  closeSheet();$('delsheet').classList.add('on')}
 $('dsx').onclick=closeDel;$('delsheet').addEventListener('click',e=>{if(e.target.id==='delsheet')closeDel()});
 function afterDel(up){closeDel();if($('v-folder').classList.contains('on')&&!fObj(curF)){if(up&&fObj(up))openFolder(up);else{show('home');renderHome()}}else refresh()}
 $('dskeep').onclick=()=>{const f=delF;if(!f)return;const up=f.parent&&fObj(f.parent)?f.parent:'';const mn=S.notes.filter(n=>n.folder===f.id),md=S.docs.filter(d=>d.folder===f.id),mk=S.folders.filter(k=>k.parent===f.id),ma=S.alarms.filter(a=>a.folder===f.id),me=S.emails.filter(m=>m.folder===f.id);
   mn.forEach(n=>n.folder=up);md.forEach(d=>d.folder=up);mk.forEach(k=>k.parent=up);ma.forEach(a=>a.folder=up);me.forEach(m=>m.folder=up);const i=S.folders.indexOf(f);S.folders.splice(i,1);save();afterDel(up);
-  toast('Folder deleted. Its content moved to '+(up?fName(up):'Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);me.forEach(m=>m.folder=f.id);save();refresh()})};
+  toast((word(f)==='folder'?'Folder':'Activity')+' deleted. Its content moved to '+(up?fName(up):'Drafts'),()=>{S.folders.splice(i,0,f);mn.forEach(n=>n.folder=f.id);md.forEach(d=>d.folder=f.id);mk.forEach(k=>k.parent=f.id);ma.forEach(a=>a.folder=f.id);me.forEach(m=>m.folder=f.id);save();refresh()})};
 $('dsall').onclick=()=>{const f=delF;if(!f)return;if(askDelete('f',f)){closeDel();return refresh()}const up=f.parent;const fam=Links.family(f.id),inFam=x=>fam.includes(Links.activityOf(x));
   const before={folders:S.folders,notes:S.notes,docs:S.docs,alarms:S.alarms,emails:S.emails};
   const gone={notes:S.notes.filter(inFam),docs:S.docs.filter(d=>fam.includes(d.folder||'')),alarms:S.alarms.filter(inFam),emails:S.emails.filter(inFam)};
   const goneN=new Set(gone.notes.map(n=>n.id));gone.alarms.push(...S.alarms.filter(a=>goneN.has(a.noteId)&&!gone.alarms.includes(a)));gone.emails.push(...S.emails.filter(m=>goneN.has(m.noteId)&&!gone.emails.includes(m)));
   S.folders=S.folders.filter(x=>!fam.includes(x.id));for(const k of['notes','docs','alarms','emails'])S[k]=S[k].filter(x=>!gone[k].includes(x));
   save();afterDel(up);let undone=false;
-  toast('Folder and its content deleted',()=>{undone=true;Object.assign(S,before);save();refresh()});
+  toast((up?'Folder':'Activity')+' and its content deleted',()=>{undone=true;Object.assign(S,before);save();refresh()});
   setTimeout(()=>{if(undone)return;gone.docs.forEach(d=>aDel(d.blob));gone.notes.forEach(n=>n.audio&&aDel(n.audio));gone.alarms.forEach(a=>a.voice&&aDel(a.voice))},6000)};
 /* press and hold a folder bubble to edit or delete it */
 function holdToEdit(box){let t=null,held=false;
@@ -143,4 +166,4 @@ const closeAdd=()=>$('addsheet').classList.remove('on');
 function openAdd(){$('adt').textContent='Add to '+fName(curF);$('addsheet').classList.add('on')}
 $('adx').onclick=closeAdd;$('addsheet').addEventListener('click',e=>{if(e.target.id==='addsheet')return closeAdd();const b=e.target.closest('[data-add]');if(!b)return;closeAdd();
   ({note:()=>openNote(),doc:()=>docIn.click(),rem:()=>openAlarm(null,null,curF),mail:()=>openMail()})[b.dataset.add]()});
-$('fedit').onclick=()=>{const f=S.folders.find(x=>x.id===curF);if(f)openSheet(f)};
+$('fedit').onclick=()=>openMenu(curF);
