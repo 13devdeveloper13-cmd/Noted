@@ -3,6 +3,7 @@
 A focused productivity app for your phone, with a light game feel.
 
 - **Activities:** every folder is an activity, with its own picture from your device. It can hold notes, sub-folders, documents (any file), its own reminders and planned emails.
+- **Three dots on an activity:** edit its name, share it with your partner, or delete it. If you are not paired yet, Share starts pairing and shares that activity as soon as you are.
 - **Planned emails:** several accounts and providers; at the planned time Noted. opens the email ready to send in Gmail, Outlook, Yahoo or your mail app. See [EMAIL_PLAN.md](EMAIL_PLAN.md) for the real inbox.
 - **Home:** activities only: Drafts plus your own activity folders, and a search button. The app starts empty, with no sample data.
 - **Quick alarm (Alarms tab):** +5 min to +8 h shortcuts, built-in ringtones or a song from your phone.

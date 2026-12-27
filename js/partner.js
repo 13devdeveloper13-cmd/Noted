@@ -52,7 +52,7 @@ function secure(conn,key,role,on){
   return link}
 
 /* ---- pairing ---- */
-let pairing=null;
+let pairing=null,wantShare=''; /* wantShare: the activity whose Share was tapped before there was a partner */
 function endPairing(){const p=pairing;pairing=null;if(p){clearTimeout(p.t);if(p.link)p.link.close();if(p.peer)p.peer.destroy()}}
 const myName=()=>{const n=$('pname').value.trim().slice(0,30);S.me=S.me||{id:rnd(8)};if(n&&n!==S.me.name){S.me.name=n;save()}return n};
 function stat(t,bad){$('pstat').textContent=t||'';$('pstat').classList.toggle('bad',!!bad)}
@@ -63,8 +63,9 @@ function swap(p,host,key){const me={q:'me',name:S.me.name,dev:S.me.id,peer:p.add
     open:l=>{l.send(me)},
     data:async(m,l)=>{if(m.q!=='me'||pairing!==p)return;const k=host?p.long:m.key;
       if(!/^[0-9a-f]{64}$/.test(k)||!/^noted-[0-9a-f]{32}$/.test(m.peer)||!/^[0-9a-f]{16}$/.test(m.dev)||m.dev===S.me.id)return l.close('bad');
-      S.partner={name:String(m.name||'Partner').slice(0,30),dev:m.dev,peer:m.peer,addr:p.addr,token:rnd(8),key:k,since:Date.now()};S.sync=Sync.newState();save();
-      await wait(700);if(pairing===p)endPairing();stat('');pairUI();refresh();toast('Paired with '+S.partner.name+'. Now choose what to share.');go()},
+      S.partner={name:String(m.name||'Partner').slice(0,30),dev:m.dev,peer:m.peer,addr:p.addr,token:rnd(8),key:k,since:Date.now()};S.sync=Sync.newState();
+      const f=Links.activity(wantShare);wantShare='';if(f)f.shared=true;save();
+      await wait(700);if(pairing===p)endPairing();stat('');pairUI();refresh();toast('Paired with '+S.partner.name+'. '+(f?'"'+f.name+'" is now shared.':'Now choose what to share.'));go()},
     close:why=>{if(pairing!==p||S.partner)return;
       if(host){p.link=null}else{endPairing();stat(why==='bad'?'That code did not match. Ask for a new one.':'The connection dropped. Try again.',true)}}})}
 async function startPairing(code,host){endPairing();const p=pairing={addr:'noted-'+rnd(16)};
@@ -190,13 +191,14 @@ let mode='';
 function setMode(m){mode=m;stopCam();$('pshow').hidden=m!=='show';$('pjoin').hidden=m!=='join';document.querySelectorAll('#pmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 function pairUI(){const p=S.partner,dot=$('hpdot');dot.hidden=!p;dot.classList.toggle('on',Partner.online);$('hpair').setAttribute('aria-label',p?'Partner: '+p.name+(Partner.online?', connected':''):'Pair with a partner');
   $('pnew').hidden=!!p;$('phave').hidden=$('punpair').hidden=!p;if(!sure||Date.now()-sure>4000)$('punpair').textContent='Unpair';
-  if(!p){$('pst').textContent='Pair with a partner';return}
+  if(!p){const f=Links.activity(wantShare);$('pst').textContent=f?'Pair to share "'+f.name+'"':'Pair with a partner';return}
   $('pst').textContent='Paired with '+p.name;stat(Partner.online?(Partner.waiting.size?'Connected. Receiving files…':'Connected. Changes appear right away.'):'Not connected right now. Changes are sent the next time Noted. is open on both phones.');
   const fs=S.folders.filter(f=>!f.parent);$('plist').innerHTML=fs.length?fs.map(f=>'<label class="sw"><span>'+esc(f.name)+'</span><input type="checkbox" data-sf="'+esc(f.id)+'"'+(f.shared?' checked':'')+'></label>').join(''):'<p class="hint" style="margin:0">Create an activity first, then share it here.</p>'}
-$('plist').addEventListener('change',e=>{const f=Links.activity(e.target.dataset.sf);if(!f)return;f.shared=e.target.checked;save();refresh();toast(f.shared?'"'+f.name+'" is shared with '+S.partner.name:'"'+f.name+'" is private again. '+S.partner.name+' keeps a copy.')});
-function openPair(){sure=0;if(!S.partner){setMode('');stat('')}$('pname').value=S.me?.name||'';pairUI();$('psheet').classList.add('on');go()}
-function closePair(){$('psheet').classList.remove('on');stopCam();if(!S.partner)endPairing()}
-$('hpair').onclick=openPair;$('pclose').onclick=closePair;$('psheet').addEventListener('click',e=>{if(e.target.id==='psheet')closePair()});
+$('plist').addEventListener('change',e=>{const f=Links.activity(e.target.dataset.sf);if(f)shareActivity(f,e.target.checked)});
+window.shareActivity=(f,on)=>{f.shared=on;save();refresh();toast(on?'"'+f.name+'" is shared with '+S.partner.name:'"'+f.name+'" is private again. '+S.partner.name+' keeps a copy.')};
+window.openPair=id=>{sure=0;wantShare=id||'';if(!S.partner){setMode('');stat('')}$('pname').value=S.me?.name||'';pairUI();$('psheet').classList.add('on');go()};
+function closePair(){wantShare='';$('psheet').classList.remove('on');stopCam();if(!S.partner)endPairing()}
+$('hpair').onclick=()=>openPair();$('pclose').onclick=closePair;$('psheet').addEventListener('click',e=>{if(e.target.id==='psheet')closePair()});
 const named=()=>{if(myName())return true;$('pname').focus();stat('Add your name first, so your partner sees who it is.',true);return false};
 function noCrypto(){if(window.crypto&&crypto.subtle&&window.RTCPeerConnection)return false;stat('Pairing needs the Android app or a secure (https) address.',true);return true}
 $('pmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||noCrypto()||!named())return;endPairing();setMode(b.dataset.m);stat('');

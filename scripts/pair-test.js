@@ -95,6 +95,18 @@ const step=t=>console.log('ok  '+t);
   await A.evaluate(()=>{Links.note('npack').title='After';save()});await A.waitForTimeout(1500);assert.equal(await B.evaluate(()=>Links.note('npack').title),'Packing');step('after sharing stops both keep a copy and changes stay private');
 
   await A.click('#punpair');await A.click('#punpair');for(const p of[A,B])await until(p,()=>!S.partner);step('unpairing reaches both');
+
+  /* the three dots on an activity: name, share (pairing first when there is no partner) and delete */
+  await A.evaluate(()=>{S.folders.push({id:'fgym',name:'Gim',color:'#12b76a',icon:'dumbbell',parent:'',created:Date.now()});S.notes.push({id:'ngym',folder:'fgym',title:'Leg day',body:'',created:1,updated:1,pinned:false,color:'',audio:null});save()});
+  await A.click('#pclose');await home(A);await A.click('[data-menu=fgym]');await shot(A,'11-menu');await A.click('#mrename');await A.fill('#mn','Gym');await shot(A,'12-name');await A.click('#mns');
+  assert.equal(await A.evaluate(()=>Links.activity('fgym').name),'Gym');assert.equal(await A.locator('[data-f=fgym] b').textContent(),'Gym');assert.equal(await A.locator('#folders .act').first().locator('[data-menu]').count(),1);assert.equal(await A.locator('[data-menu=""]').count(),0);step('an activity is renamed from its menu; Drafts has no menu');
+  await A.click('[data-menu=fgym]');await A.click('#mshareb');assert.equal(await A.textContent('#pst'),'Pair to share "Gym"');await A.click('#pmode [data-m=show]');await until(A,()=>$('pstat').textContent.startsWith('Waiting'));
+  await B.evaluate(()=>{$('psheet').classList.remove('on')});await home(B);await B.click('#hpair');await B.click('#pmode [data-m=join]');await B.fill('#pin',await A.textContent('#pcode'));await B.click('#pgo');
+  await until(B,()=>Links.activity('fgym')?.shared&&!!Links.note('ngym'));assert.deepEqual(await A.evaluate(()=>S.folders.filter(f=>f.shared).map(f=>f.id)),['fgym']);step('Share without a partner pairs first, then shares only that activity');
+  await A.click('#pclose');await home(A);await A.click('[data-menu=fpriv]');await A.click('#mshareb');await shot(A,'13-share');assert.equal(await A.evaluate(()=>!!Links.activity('fpriv').shared),false);await A.click('#mshgo');await until(B,()=>!!Links.activity('fpriv'));step('Share with a partner asks once, then shares');
+  await A.click('[data-menu=fpriv]');await A.click('#mshareb');assert.equal(await A.textContent('#mshgo'),'Stop sharing');await A.click('#mshgo');await until(B,()=>!Links.activity('fpriv').shared);step('the menu also stops sharing');
+  await A.click('[data-menu=fgym]');await A.click('#actdel');await A.click('#dsall');await B.click('#pclose');await until(B,()=>document.querySelector('[data-rq=yes]'));assert(await A.evaluate(()=>!!Links.activity('fgym')));await B.click('[data-rq=yes]');for(const p of[A,B])await until(p,()=>!Links.activity('fgym'));step('deleting a shared activity from the menu still needs the partner’s yes');
+  await A.click('[data-menu=fpriv]');await A.click('#actdel');await shot(A,'14-delete');await A.click('#dsall');assert(await A.evaluate(()=>!Links.activity('fpriv')));await A.click('#toastb');assert(await A.evaluate(()=>!!Links.activity('fpriv')));step('a private activity is deleted at once, with undo');
   assert.deepEqual(errs,[]);console.log('all passed'+(live?' (live)':''));
   }catch(e){console.error('FAILED',e.message,errs);for(const p of[A,B]){console.error(p.name,await p.evaluate(()=>({status:$('pstat').textContent,online:Partner.online,partner:!!S.partner})).catch(()=>''));await shot(p,'fail-'+p.name)}process.exitCode=1}
   await b.close();process.exit(process.exitCode||0);
